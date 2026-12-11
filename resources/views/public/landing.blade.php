@@ -12,8 +12,11 @@
                     A unified multi-tenant federal and state planning system covering 36 States and the FCT, 774 Local Government Areas, and over 100,000 rural communities.
                 </p>
                 <div class="mt-8 flex flex-wrap items-center gap-4">
-                    <x-button variant="accent" size="lg" :href="route('login')">
-                        Access Planning Portal
+                    <x-button variant="accent" size="lg" :href="route('public.report')">
+                        Report Power Need
+                    </x-button>
+                    <x-button variant="primary" size="lg" :href="route('public.track')">
+                        Track Report
                     </x-button>
                     <x-button variant="secondary" size="lg" href="#portals">
                         Browse State Portals
@@ -23,13 +26,13 @@
         </div>
     </section>
 
-    <!-- Coverage KPIs -->
+    <!-- Live Reporting & Coverage KPIs -->
     <section id="coverage" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <x-stat label="States & FCT" :value="number_format($summary['states'])" helper="36 States + Federal Capital Territory" accent="power" />
-            <x-stat label="Local Government Areas" :value="number_format($summary['lgas'])" helper="Official national gazette mapping" accent="sun" />
-            <x-stat label="Electoral Wards" :value="number_format($summary['wards'])" helper="Structured ward hierarchy" accent="sky" />
-            <x-stat label="Active State Portals" :value="number_format($tenants->count())" helper="Row-level isolated state tenants" accent="success" />
+            <x-stat label="Public Reports" :value="number_format($reportStats['total_reports'] ?? 0)" helper="Submitted across web and SMS" accent="sun" />
+            <x-stat label="Communities Reported" :value="number_format($reportStats['communities_reported'] ?? 0)" helper="Unique settlements with needs logged" accent="sky" />
+            <x-stat label="States Covered" :value="number_format($reportStats['states_covered'] ?? 0) . ' / ' . number_format($summary['states'])" helper="36 States + Federal Capital Territory" accent="power" />
+            <x-stat label="Active State Portals" :value="number_format($tenants->count())" :helper="number_format($summary['lgas']) . ' official LGAs mapped'" accent="success" />
         </div>
     </section>
 

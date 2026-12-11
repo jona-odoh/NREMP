@@ -10,27 +10,31 @@
                 Official state rural electrification planning workspace on REMP v2.0.
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
+                <x-button variant="accent" :href="route('tenant.path.report', ['tenantSlug' => $tenant->slug])">
+                    Report Power Need
+                </x-button>
+                <x-button variant="primary" :href="route('tenant.path.track', ['tenantSlug' => $tenant->slug])">
+                    Track Report
+                </x-button>
                 @auth
-                    <x-button variant="accent" :href="route('tenant.path.dashboard', ['tenantSlug' => $tenant->slug])">
+                    <x-button variant="secondary" :href="route('tenant.path.dashboard', ['tenantSlug' => $tenant->slug])">
                         Open State Dashboard
                     </x-button>
                 @else
-                    <x-button variant="accent" :href="route('login')">
-                        Sign In to State Portal
+                    <x-button variant="secondary" :href="route('login')">
+                        Staff Sign In
                     </x-button>
                 @endauth
-                <x-button variant="secondary" :href="route('home')">
-                    National Overview
-                </x-button>
             </div>
         </div>
     </section>
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div class="grid gap-5 sm:grid-cols-3">
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <x-stat label="Public Reports" :value="number_format($reportStats['total_reports'] ?? 0)" helper="Logged for this state" accent="sun" />
+            <x-stat label="Communities Reported" :value="number_format($reportStats['communities_reported'] ?? 0)" helper="Settlements needing power" accent="sky" />
             <x-stat label="LGAs" :value="number_format($metrics['lgas_count'])" helper="Mapped local government areas" accent="power" />
-            <x-stat label="Wards" :value="number_format($metrics['wards_count'])" helper="Administrative wards" accent="sun" />
-            <x-stat label="Communities" :value="number_format($metrics['communities_count'])" helper="Registered rural settlements" accent="sky" />
+            <x-stat label="Wards" :value="number_format($metrics['wards_count'])" helper="Administrative wards" accent="success" />
         </div>
     </section>
 </x-public-layout>

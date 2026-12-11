@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'sms' => [
+        'webhook_token' => env('SMS_WEBHOOK_TOKEN'),
+    ],
+
 ];

@@ -38,8 +38,9 @@
 
             <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
                 <a href="{{ route('home') }}" class="hover:text-sun-400 transition-colors">Overview</a>
-                <a href="#coverage" class="hover:text-sun-400 transition-colors">National Coverage</a>
-                <a href="#portals" class="hover:text-sun-400 transition-colors">State Portals</a>
+                <a href="{{ route('public.report') }}" class="hover:text-sun-400 transition-colors">Report Power Need</a>
+                <a href="{{ route('public.track') }}" class="hover:text-sun-400 transition-colors">Track Report</a>
+                <a href="{{ route('home') }}#portals" class="hover:text-sun-400 transition-colors">State Portals</a>
             </nav>
 
             <div class="flex items-center gap-3">
