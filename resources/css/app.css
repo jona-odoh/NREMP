@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@theme {
+  --color-night-950: #07161E;
+  --color-night-900: #0B1F2A;
+  --color-night-800: #122F3D;
+  --color-night-700: #1A4255;
+  --color-power-900: #0A3527;
+  --color-power-800: #0E4A3A;
+  --color-power-700: #11604B;
+  --color-power-600: #177A5F;
+  --color-power-500: #1E9A78;
+  --color-power-100: #D6F0E6;
+  --color-power-50: #EFFAF5;
+  --color-sun-600: #D98A00;
+  --color-sun-500: #F5A623;
+  --color-sun-400: #FFC93C;
+  --color-sun-100: #FFF3D0;
+  --color-sun-50: #FFFBEB;
+  --color-earth-700: #6B4420;
+  --color-earth-500: #8A5A2B;
+  --color-earth-100: #F0E2C8;
+  --color-sky: #2D9CDB;
+  --color-danger: #E63946;
+  --color-success: #2ECC71;
+  --color-warning: #F5A623;
+  --color-surface: #F7F5F0;
+  --color-card: #FFFFFF;
+  --color-border: #E5E0D5;
+  --color-ink: #0B1F2A;
+  --color-muted: #64748B;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Inter", sans-serif;
+  --radius-card: 1rem;
+  --radius-button: 0.75rem;
+  --shadow-card: 0 1px 3px rgba(11,31,42,0.06), 0 4px 16px rgba(11,31,42,0.06);
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+
+  .dark body {
+    @apply bg-night-950 text-white;
+  }
+}

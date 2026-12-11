@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Enums;
+
+enum TenantStatus: string
+{
+    case Active = 'active';
+    case Suspended = 'suspended';
+    case Onboarding = 'onboarding';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Active => 'Active',
+            self::Suspended => 'Suspended',
+            self::Onboarding => 'Onboarding',
+        };
+    }
+
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::Active => 'success',
+            self::Suspended => 'danger',
+            self::Onboarding => 'warning',
+        };
+    }
+}
