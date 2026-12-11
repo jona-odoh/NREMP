@@ -105,6 +105,14 @@
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.settings.solar') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Solar Profiles</span>
                 </a>
+                <a href="{{ route('tenant.path.recommendations.index', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.recommendations.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Recommendations &amp; Cost</span>
+                </a>
+                <a href="{{ route('tenant.path.settings.cost-templates', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.settings.cost-templates') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Cost Templates</span>
+                </a>
             </div>
 
             @if(auth()->user()?->isSuperAdmin())

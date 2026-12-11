@@ -5,6 +5,7 @@ use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\Lga;
 use App\Models\PublicReport;
+use App\Models\Recommendation;
 use App\Models\State;
 use App\Models\Tenant;
 use App\Models\User;
@@ -137,4 +138,39 @@ it('isolates Kogi energy assessments so they are not visible in Niger tenant', f
 
     app(TenantContext::class)->set($kogiTenant);
     expect(Assessment::query()->find($assessment->id)?->id)->toBe($assessment->id);
+});
+
+it('isolates Kogi recommendations so they are not visible in Niger tenant', function (): void {
+    $kogi = State::query()->where('code', 'KG')->firstOrFail();
+    $niger = State::query()->where('code', 'NG')->firstOrFail();
+
+    $kogiTenant = Tenant::factory()->create(['slug' => 'kogi', 'state_id' => $kogi->id]);
+    $nigerTenant = Tenant::factory()->create(['slug' => 'niger', 'state_id' => $niger->id]);
+
+    $okene = Lga::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'name' => 'Okene', 'slug' => 'okene',
+    ]);
+    $ward = Ward::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'name' => 'Bariki', 'slug' => 'bariki',
+    ]);
+    $community = Community::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'ward_id' => $ward->id,
+        'name' => 'Rec Isolation Village', 'slug' => 'rec-isolation-village',
+    ]);
+    $user = User::factory()->create(['tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id]);
+    $assessment = Assessment::factory()->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id,
+        'ward_id' => $ward->id, 'community_id' => $community->id, 'assessor_id' => $user->id,
+    ]);
+    $rec = Recommendation::factory()->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id,
+        'ward_id' => $ward->id, 'community_id' => $community->id, 'assessment_id' => $assessment->id,
+        'recommender_id' => $user->id,
+    ]);
+
+    app(TenantContext::class)->set($nigerTenant);
+    expect(Recommendation::query()->find($rec->id))->toBeNull();
+
+    app(TenantContext::class)->set($kogiTenant);
+    expect(Recommendation::query()->find($rec->id)?->id)->toBe($rec->id);
 });

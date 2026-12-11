@@ -17,6 +17,10 @@ use App\Livewire\Gis\MapPage;
 use App\Livewire\Public\ReportForm;
 use App\Livewire\Public\TrackReport;
 use App\Livewire\Public\TrackResult;
+use App\Livewire\Recommendation\CostTemplates;
+use App\Livewire\Recommendation\GenerateRecommendation;
+use App\Livewire\Recommendation\RecommendationDetail;
+use App\Livewire\Recommendation\RecommendationList;
 use App\Livewire\Tenant\Dashboard as TenantDashboard;
 use App\Livewire\Tenant\InviteUser;
 use App\Services\PublicReportingService;
@@ -57,12 +61,18 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
             Route::get('/settings/assessment-parameters', AssessmentParameters::class)->name('settings.parameters');
             Route::get('/settings/appliances', ApplianceLibrary::class)->name('settings.appliances');
             Route::get('/settings/solar-profiles', SolarProfiles::class)->name('settings.solar');
+
+            // Recommendations & Costing (Step 6)
+            Route::get('/recommendations', RecommendationList::class)->name('recommendations.index');
+            Route::get('/recommendations/generate', GenerateRecommendation::class)->name('recommendations.generate');
+            Route::get('/recommendations/{recommendation}', RecommendationDetail::class)->name('recommendations.show');
+            Route::get('/settings/cost-templates', CostTemplates::class)->name('settings.cost-templates');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|recommendations|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -120,5 +130,11 @@ Route::prefix('{tenantSlug}')
             Route::get('/settings/assessment-parameters', AssessmentParameters::class)->name('settings.parameters');
             Route::get('/settings/appliances', ApplianceLibrary::class)->name('settings.appliances');
             Route::get('/settings/solar-profiles', SolarProfiles::class)->name('settings.solar');
+
+            // Recommendations & Costing (Step 6)
+            Route::get('/recommendations', RecommendationList::class)->name('recommendations.index');
+            Route::get('/recommendations/generate', GenerateRecommendation::class)->name('recommendations.generate');
+            Route::get('/recommendations/{recommendation}', RecommendationDetail::class)->name('recommendations.show');
+            Route::get('/settings/cost-templates', CostTemplates::class)->name('settings.cost-templates');
         });
     });
