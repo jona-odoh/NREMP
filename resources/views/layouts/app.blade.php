@@ -3,13 +3,19 @@
       x-data="{
           dark: localStorage.getItem('remp_theme') === 'dark',
           sidebarOpen: false,
+          isOnline: navigator.onLine,
+          justReconnected: false,
           toggleTheme() {
               this.dark = !this.dark;
               localStorage.setItem('remp_theme', this.dark ? 'dark' : 'light');
               document.documentElement.classList.toggle('dark', this.dark);
           }
       }"
-      x-init="document.documentElement.classList.toggle('dark', dark)"
+      x-init="
+          document.documentElement.classList.toggle('dark', dark);
+          window.addEventListener('offline', () => { isOnline = false; justReconnected = false; });
+          window.addEventListener('online', () => { isOnline = true; justReconnected = true; });
+      "
       :class="{ 'dark': dark }">
 <head>
     <meta charset="utf-8">
@@ -66,6 +72,9 @@
                 </div>
 
                 <div class="flex items-center gap-3">
+                    <span x-show="!isOnline" style="display: none;" class="inline-flex items-center rounded-full bg-sun-100 px-2.5 py-1 text-xs font-semibold text-earth-700">
+                        Offline — drafts saved locally
+                    </span>
                     @auth
                         @if(auth()->user()->isSuperAdmin())
                             @php
@@ -118,6 +127,11 @@
 
             <!-- Page Content -->
             <main class="flex-1 p-4 sm:p-6 lg:p-8">
+                <div x-show="justReconnected" style="display: none;" class="mb-4 flex items-center justify-between rounded-card border border-power-500/40 bg-power-50 px-4 py-2.5 text-xs font-semibold text-power-800 dark:bg-power-900/40 dark:text-power-100">
+                    <span>Back online — Sync now from Field Visits &amp; Drafts.</span>
+                    <button type="button" @click="justReconnected = false" class="underline">Dismiss</button>
+                </div>
+
                 @if (session('status'))
                     <div class="mb-6 rounded-card border border-power-500/30 bg-power-50 px-4 py-3 text-sm font-medium text-power-800 dark:bg-power-900/40 dark:text-power-100">
                         {{ session('status') }}

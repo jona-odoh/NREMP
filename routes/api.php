@@ -1,5 +1,8 @@
 <?php
 
+use App\Actions\SyncFieldDraft;
+use App\Models\FieldDraft;
+use App\Models\User;
 use App\Services\GeographyLookupService;
 use App\Services\SmsReportingService;
 use App\Services\TenantContext;
@@ -80,3 +83,54 @@ Route::post('/v1/sms/inbound', function (Request $request, SmsReportingService $
 
     return response()->json($result, $result['success'] ? 201 : 422);
 })->name('api.v1.sms.inbound');
+
+// Field Offline Drafts Sync API (Step 3 — Sanctum Auth + Tenant Scoped)
+Route::prefix('v1/field/drafts')
+    ->middleware(['auth:sanctum', 'tenant.resolve'])
+    ->group(function (): void {
+        Route::get('/', function (Request $request): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+
+            $drafts = FieldDraft::query()
+                ->where('user_id', $user->id)
+                ->with('community:id,name')
+                ->latest()
+                ->get();
+
+            return response()->json(['data' => $drafts]);
+        })->name('api.v1.field.drafts.index');
+
+        Route::post('/sync', function (Request $request, SyncFieldDraft $syncAction): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+
+            $validated = $request->validate([
+                'drafts' => ['required', 'array', 'min:1'],
+                'drafts.*.draft_key' => ['required', 'string', 'max:100'],
+                'drafts.*.community_id' => ['nullable', 'integer'],
+                'drafts.*.public_report_id' => ['nullable', 'integer'],
+                'drafts.*.payload' => ['required', 'array'],
+            ]);
+
+            $synced = 0;
+            $conflicts = [];
+
+            foreach ($validated['drafts'] as $item) {
+                $res = $syncAction->execute($user, $item);
+                if ($res['conflict'] !== null) {
+                    $conflicts[] = array_merge(
+                        ['draft_key' => $res['draft']->draft_key, 'draft_id' => $res['draft']->id],
+                        $res['conflict'],
+                    );
+                } else {
+                    $synced++;
+                }
+            }
+
+            return response()->json([
+                'synced' => $synced,
+                'conflicts' => $conflicts,
+            ]);
+        })->name('api.v1.field.drafts.sync');
+    });

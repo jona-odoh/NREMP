@@ -1,5 +1,11 @@
 <?php
 
+use App\Livewire\Field\BulkImport;
+use App\Livewire\Field\FieldVisitForm;
+use App\Livewire\Field\MyVisits;
+use App\Livewire\Field\ReportDetail;
+use App\Livewire\Field\VerificationQueue;
+use App\Livewire\Field\VisitDetail;
 use App\Livewire\Geography\GeographyExplorer;
 use App\Livewire\Public\ReportForm;
 use App\Livewire\Public\TrackReport;
@@ -19,14 +25,25 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
     ->middleware(['tenant.resolve'])
     ->name('tenant.subdomain.')
     ->group(function (): void {
-        Route::get('/dashboard', TenantDashboard::class)->middleware('auth')->name('dashboard');
-        Route::get('/users/invite', InviteUser::class)->middleware('auth')->name('users.invite');
-        Route::get('/geography', GeographyExplorer::class)->middleware('auth')->name('geography');
+        Route::middleware('auth')->group(function (): void {
+            Route::get('/dashboard', TenantDashboard::class)->name('dashboard');
+            Route::get('/users/invite', InviteUser::class)->name('users.invite');
+            Route::get('/geography', GeographyExplorer::class)->name('geography');
+
+            // Field Collection & Verification (Step 3)
+            Route::get('/field/queue', VerificationQueue::class)->name('field.queue');
+            Route::get('/field/reports/{report}', ReportDetail::class)->name('field.reports.show');
+            Route::get('/field/visits', MyVisits::class)->name('field.visits');
+            Route::get('/field/visits/create', FieldVisitForm::class)->name('field.visits.create');
+            Route::get('/field/visits/{visit}', VisitDetail::class)->name('field.visits.show');
+            Route::get('/field/visits/{visit}/edit', FieldVisitForm::class)->name('field.visits.edit');
+            Route::get('/field/import', BulkImport::class)->name('field.import');
+        });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -59,7 +76,18 @@ Route::prefix('{tenantSlug}')
         Route::get('/track', TrackReport::class)->name('track');
         Route::get('/track/{tracking_code}', TrackResult::class)->name('track.show');
 
-        Route::get('/dashboard', TenantDashboard::class)->middleware('auth')->name('dashboard');
-        Route::get('/users/invite', InviteUser::class)->middleware('auth')->name('users.invite');
-        Route::get('/geography', GeographyExplorer::class)->middleware('auth')->name('geography');
+        Route::middleware('auth')->group(function (): void {
+            Route::get('/dashboard', TenantDashboard::class)->name('dashboard');
+            Route::get('/users/invite', InviteUser::class)->name('users.invite');
+            Route::get('/geography', GeographyExplorer::class)->name('geography');
+
+            // Field Collection & Verification (Step 3)
+            Route::get('/field/queue', VerificationQueue::class)->name('field.queue');
+            Route::get('/field/reports/{report}', ReportDetail::class)->name('field.reports.show');
+            Route::get('/field/visits', MyVisits::class)->name('field.visits');
+            Route::get('/field/visits/create', FieldVisitForm::class)->name('field.visits.create');
+            Route::get('/field/visits/{visit}', VisitDetail::class)->name('field.visits.show');
+            Route::get('/field/visits/{visit}/edit', FieldVisitForm::class)->name('field.visits.edit');
+            Route::get('/field/import', BulkImport::class)->name('field.import');
+        });
     });

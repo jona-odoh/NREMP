@@ -1,9 +1,13 @@
 <?php
 
+use App\Models\Community;
+use App\Models\FieldVisit;
 use App\Models\Lga;
 use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\Tenant;
+use App\Models\User;
+use App\Models\Ward;
 use App\Scopes\TenantScope;
 use App\Services\TenantContext;
 use Database\Seeders\StateSeeder;
@@ -51,4 +55,50 @@ it('isolates Kogi public reports so they are not visible when browsing Niger ten
     // Direct query under Niger TenantContext cannot see Kogi report
     app(TenantContext::class)->set($nigerTenant);
     expect(PublicReport::query()->find($kogiReport->id))->toBeNull();
+});
+
+it('isolates Kogi field visits so they are not visible in Niger tenant', function (): void {
+    $kogi = State::query()->where('code', 'KG')->firstOrFail();
+    $niger = State::query()->where('code', 'NG')->firstOrFail();
+
+    $kogiTenant = Tenant::factory()->create(['slug' => 'kogi', 'state_id' => $kogi->id]);
+    $nigerTenant = Tenant::factory()->create(['slug' => 'niger', 'state_id' => $niger->id]);
+
+    $okene = Lga::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id,
+        'state_id' => $kogi->id,
+        'name' => 'Okene',
+        'slug' => 'okene',
+    ]);
+    $ward = Ward::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id,
+        'state_id' => $kogi->id,
+        'lga_id' => $okene->id,
+        'name' => 'Bariki',
+        'slug' => 'bariki',
+    ]);
+    $community = Community::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id,
+        'state_id' => $kogi->id,
+        'lga_id' => $okene->id,
+        'ward_id' => $ward->id,
+        'name' => 'Abuga Village',
+        'slug' => 'abuga-village',
+    ]);
+    $collector = User::factory()->create(['tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id]);
+
+    $kogiVisit = FieldVisit::factory()->create([
+        'tenant_id' => $kogiTenant->id,
+        'state_id' => $kogi->id,
+        'lga_id' => $okene->id,
+        'ward_id' => $ward->id,
+        'community_id' => $community->id,
+        'collector_id' => $collector->id,
+    ]);
+
+    app(TenantContext::class)->set($nigerTenant);
+    expect(FieldVisit::query()->find($kogiVisit->id))->toBeNull();
+
+    app(TenantContext::class)->set($kogiTenant);
+    expect(FieldVisit::query()->find($kogiVisit->id)?->id)->toBe($kogiVisit->id);
 });

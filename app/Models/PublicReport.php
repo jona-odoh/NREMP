@@ -13,6 +13,7 @@ use Database\Factories\PublicReportFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -101,6 +102,8 @@ class PublicReport extends Model
         'verified_at',
         'verification_note',
         'duplicate_of_id',
+        'field_visit_id',
+        'assigned_to',
     ];
 
     /**
@@ -174,6 +177,30 @@ class PublicReport extends Model
     public function duplicateOf(): BelongsTo
     {
         return $this->belongsTo(self::class, 'duplicate_of_id');
+    }
+
+    /**
+     * @return BelongsTo<FieldVisit, $this>
+     */
+    public function fieldVisit(): BelongsTo
+    {
+        return $this->belongsTo(FieldVisit::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /**
+     * @return HasMany<VerificationLog, $this>
+     */
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class)->latest();
     }
 
     public function resolvedCommunityName(): string

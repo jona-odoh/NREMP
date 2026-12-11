@@ -60,8 +60,24 @@
             </a>
             <a href="{{ route('tenant.path.geography', ['tenantSlug' => $currentTenant->slug]) }}"
                class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.geography') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
-                <span>LGAs, Wards & Communities</span>
+                <span>LGAs, Wards &amp; Communities</span>
             </a>
+
+            <div class="mt-5 border-t border-night-800 pt-4">
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Field &amp; Verification</p>
+                <a href="{{ route('tenant.path.field.queue', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.queue', 'tenant.*.field.reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Verification Queue</span>
+                </a>
+                <a href="{{ route('tenant.path.field.visits', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.visits*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Field Visits &amp; Drafts</span>
+                </a>
+                <a href="{{ route('tenant.path.field.import', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.import') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Bulk Import</span>
+                </a>
+            </div>
 
             @if(auth()->user()?->isSuperAdmin())
                 <div class="mt-6 border-t border-night-800 pt-4">
