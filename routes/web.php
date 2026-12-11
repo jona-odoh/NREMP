@@ -2,6 +2,7 @@
 
 use App\Livewire\Auth\Login;
 use App\Livewire\Geography\GeographyExplorer;
+use App\Livewire\Gis\MapPage;
 use App\Livewire\Platform\CreateTenant;
 use App\Livewire\Platform\Dashboard as PlatformDashboard;
 use App\Livewire\Platform\TenantDetail;
@@ -95,7 +96,8 @@ Route::prefix('platform')
         Route::get('/tenants/{tenant}', TenantDetail::class)->name('tenants.show');
     });
 
-// National Geography Explorer (Authenticated)
+// National Geography Explorer & GIS Map (Authenticated)
 Route::middleware('auth')->group(function (): void {
     Route::get('/geography', GeographyExplorer::class)->name('geography.index');
+    Route::get('/map', MapPage::class)->name('map.index');
 });

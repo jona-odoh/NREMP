@@ -204,6 +204,8 @@ class VerificationService
             trim($note),
         );
 
+        app(GisService::class)->clearCacheForTenant($report->tenant_id);
+
         return $report->fresh();
     }
 
@@ -453,6 +455,8 @@ class VerificationService
             $visit->state_id,
             trim($note),
         );
+
+        app(GisService::class)->clearCacheForTenant($visit->tenant_id);
 
         return $visit->fresh();
     }

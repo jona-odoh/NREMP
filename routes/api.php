@@ -1,9 +1,12 @@
 <?php
 
+use App\Actions\GetMapData;
 use App\Actions\SyncFieldDraft;
 use App\Models\FieldDraft;
 use App\Models\User;
+use App\Services\GeoBoundaryService;
 use App\Services\GeographyLookupService;
+use App\Services\GisService;
 use App\Services\SmsReportingService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -133,4 +136,79 @@ Route::prefix('v1/field/drafts')
                 'conflicts' => $conflicts,
             ]);
         })->name('api.v1.field.drafts.sync');
+    });
+
+// GIS Map API (Step 4 — Sanctum Auth + Tenant Scoped)
+Route::prefix('v1/map')
+    ->middleware(['auth:sanctum', 'tenant.resolve'])
+    ->group(function (): void {
+        Route::get('/national', function (Request $request, GisService $gisService): JsonResponse {
+            /** @var User|null $user */
+            $user = $request->user();
+
+            return response()->json($gisService->getNationalView($user));
+        })->name('api.v1.map.national');
+
+        Route::get('/state/{state_id}', function (Request $request, int $state_id, GisService $gisService): JsonResponse {
+            /** @var User|null $user */
+            $user = $request->user();
+
+            return response()->json($gisService->getStateView($state_id, $user));
+        })->name('api.v1.map.state');
+
+        Route::get('/lga/{lga_id}', function (Request $request, int $lga_id, GisService $gisService): JsonResponse {
+            /** @var User|null $user */
+            $user = $request->user();
+
+            return response()->json($gisService->getLgaView($lga_id, $user));
+        })->name('api.v1.map.lga');
+
+        Route::get('/communities', function (Request $request, GetMapData $getMapData): JsonResponse {
+            $validated = $request->validate([
+                'north' => ['required', 'numeric'],
+                'south' => ['required', 'numeric'],
+                'east' => ['required', 'numeric'],
+                'west' => ['required', 'numeric'],
+                'state_id' => ['nullable', 'integer'],
+                'lga_id' => ['nullable', 'integer'],
+                'ward_id' => ['nullable', 'integer'],
+                'status' => ['nullable', 'string'],
+                'frd' => ['nullable', 'string'],
+                'source' => ['nullable', 'string'],
+                'search' => ['nullable', 'string'],
+                'date_from' => ['nullable', 'date'],
+                'date_to' => ['nullable', 'date'],
+                'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
+            ]);
+
+            /** @var User|null $user */
+            $user = $request->user();
+
+            return response()->json($getMapData->execute(
+                (float) $validated['north'],
+                (float) $validated['south'],
+                (float) $validated['east'],
+                (float) $validated['west'],
+                $validated,
+                $user,
+            ));
+        })->name('api.v1.map.communities');
+
+        Route::get('/community/{community_id}', function (Request $request, int $community_id, GisService $gisService): JsonResponse {
+            /** @var User|null $user */
+            $user = $request->user();
+
+            return response()->json($gisService->getCommunityMapDetail($community_id, $user));
+        })->name('api.v1.map.community');
+
+        Route::get('/boundaries', function (Request $request, GeoBoundaryService $boundaryService): JsonResponse {
+            $level = (string) $request->query('level', 'state');
+            $stateId = (int) $request->query('state_id', '0');
+
+            if ($level === 'lga' && $stateId > 0) {
+                return response()->json($boundaryService->getLgaBoundaries($stateId));
+            }
+
+            return response()->json($boundaryService->getStateBoundaries());
+        })->name('api.v1.map.boundaries');
     });

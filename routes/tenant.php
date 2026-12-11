@@ -7,6 +7,7 @@ use App\Livewire\Field\ReportDetail;
 use App\Livewire\Field\VerificationQueue;
 use App\Livewire\Field\VisitDetail;
 use App\Livewire\Geography\GeographyExplorer;
+use App\Livewire\Gis\MapPage;
 use App\Livewire\Public\ReportForm;
 use App\Livewire\Public\TrackReport;
 use App\Livewire\Public\TrackResult;
@@ -38,12 +39,15 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
             Route::get('/field/visits/{visit}', VisitDetail::class)->name('field.visits.show');
             Route::get('/field/visits/{visit}/edit', FieldVisitForm::class)->name('field.visits.edit');
             Route::get('/field/import', BulkImport::class)->name('field.import');
+
+            // GIS Map (Step 4)
+            Route::get('/map', MapPage::class)->name('map');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -89,5 +93,8 @@ Route::prefix('{tenantSlug}')
             Route::get('/field/visits/{visit}', VisitDetail::class)->name('field.visits.show');
             Route::get('/field/visits/{visit}/edit', FieldVisitForm::class)->name('field.visits.edit');
             Route::get('/field/import', BulkImport::class)->name('field.import');
+
+            // GIS Map (Step 4)
+            Route::get('/map', MapPage::class)->name('map');
         });
     });

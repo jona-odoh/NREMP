@@ -48,6 +48,10 @@
                class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('geography.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                 <span>National Geography</span>
             </a>
+            <a href="{{ route('map.index') }}"
+               class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('map.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                <span>National GIS Map</span>
+            </a>
         @else
             <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">State Portal</p>
             <a href="{{ route('tenant.path.dashboard', ['tenantSlug' => $currentTenant->slug]) }}"
@@ -76,6 +80,10 @@
                 <a href="{{ route('tenant.path.field.import', ['tenantSlug' => $currentTenant->slug]) }}"
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.import') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Bulk Import</span>
+                </a>
+                <a href="{{ route('tenant.path.map', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.map') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>GIS Map</span>
                 </a>
             </div>
 
