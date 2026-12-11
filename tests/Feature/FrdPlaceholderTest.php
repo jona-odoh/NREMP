@@ -1,9 +1,10 @@
 <?php
 
+use App\Enums\AssessmentStatus;
+use App\Enums\FrdLevel;
 use App\Enums\ReportStatus;
-use App\Enums\VisitStatus;
+use App\Models\Assessment;
 use App\Models\Community;
-use App\Models\FieldVisit;
 use App\Models\Lga;
 use App\Models\PublicReport;
 use App\Models\State;
@@ -20,7 +21,7 @@ beforeEach(function (): void {
     app(TenantContext::class)->clear();
 });
 
-it('derives placeholder FRD levels accurately in GisService::getFrdForCommunity', function (): void {
+it('derives FRD levels in GisService::getFrdForCommunity from real assessments with pending/unassessed fallback', function (): void {
     $kogi = State::query()->where('code', 'KG')->firstOrFail();
     $tenant = Tenant::factory()->create(['slug' => 'kogi', 'state_id' => $kogi->id]);
     $lga = Lga::withoutGlobalScope(TenantScope::class)->create([
@@ -29,10 +30,10 @@ it('derives placeholder FRD levels accurately in GisService::getFrdForCommunity'
     $ward = Ward::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'name' => 'Bariki', 'slug' => 'bariki',
     ]);
-    $collector = User::factory()->create(['tenant_id' => $tenant->id, 'state_id' => $kogi->id]);
+    $assessor = User::factory()->create(['tenant_id' => $tenant->id, 'state_id' => $kogi->id]);
     $gis = app(GisService::class);
 
-    // 1. No report & no visit -> unassessed grey
+    // 1. No report & no assessment -> unassessed grey
     $c1 = Community::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
         'name' => 'Unassessed Village', 'slug' => 'unassessed-village',
@@ -52,41 +53,16 @@ it('derives placeholder FRD levels accurately in GisService::getFrdForCommunity'
     expect($gis->getFrdForCommunity($c2))
         ->toMatchArray(['level' => 'unverified', 'ring' => 'dashed']);
 
-    // 3. Verified report only -> high amber
+    // 3. Active calculated assessment with critical FRD -> critical red + verified ring
     $c3 = Community::withoutGlobalScope(TenantScope::class)->create([
-        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'name' => 'High Village', 'slug' => 'high-village',
-    ]);
-    PublicReport::factory()->create([
-        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'community_id' => $c3->id, 'status' => ReportStatus::Verified,
-    ]);
-    expect($gis->getFrdForCommunity($c3))
-        ->toMatchArray(['level' => 'high', 'color' => '#F5A623', 'ring' => 'verified']);
-
-    // 4. Verified field visit + facility + households > 200 -> critical red
-    $c4 = Community::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
         'name' => 'Critical Village', 'slug' => 'critical-village',
     ]);
-    FieldVisit::factory()->create([
+    Assessment::factory()->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'community_id' => $c4->id, 'collector_id' => $collector->id,
-        'visit_status' => VisitStatus::Verified, 'households_counted' => 350, 'has_school_verified' => true,
+        'community_id' => $c3->id, 'assessor_id' => $assessor->id,
+        'status' => AssessmentStatus::Calculated, 'frd_level' => FrdLevel::Critical, 'frd_score' => 84.5,
     ]);
-    expect($gis->getFrdForCommunity($c4))
+    expect($gis->getFrdForCommunity($c3))
         ->toMatchArray(['level' => 'critical', 'color' => '#E63946', 'ring' => 'verified']);
-
-    // 5. Verified field visit + households <= 200 -> moderate yellow
-    $c5 = Community::withoutGlobalScope(TenantScope::class)->create([
-        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'name' => 'Moderate Village', 'slug' => 'moderate-village',
-    ]);
-    FieldVisit::factory()->create([
-        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'community_id' => $c5->id, 'collector_id' => $collector->id,
-        'visit_status' => VisitStatus::Verified, 'households_counted' => 150, 'has_school_verified' => true,
-    ]);
-    expect($gis->getFrdForCommunity($c5))
-        ->toMatchArray(['level' => 'moderate', 'color' => '#FFC93C', 'ring' => 'verified']);
 });

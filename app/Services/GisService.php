@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\AssessmentStatus;
+use App\Enums\FrdLevel;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Enums\VisitStatus;
+use App\Models\Assessment;
 use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\GeoBoundary;
@@ -25,12 +28,11 @@ class GisService
     public function __construct(
         private readonly GeoBoundaryService $geoBoundaryService,
         private readonly TenantContext $tenantContext,
+        private readonly AssessmentService $assessmentService,
     ) {}
 
     /**
-     * Single source of truth for community FRD classification.
-     *
-     * TODO Step 5: Replace placeholder FRD with real AssessmentService calculation.
+     * Delegates to AssessmentService::getFrdForCommunity() using real calculated/approved assessments.
      *
      * @return array{level: string, label: string, color: string, ring: string}
      */
@@ -40,78 +42,14 @@ class GisService
         ?FieldVisit $latestVerifiedVisit = null,
         ?bool $hasPendingReport = null,
         bool $preloaded = false,
+        ?Assessment $activeAssessment = null,
     ): array {
-        $communityModel = $community instanceof Community
-            ? $community
-            : Community::withoutGlobalScope(TenantScope::class)->findOrFail($community);
-
-        if (! $preloaded) {
-            $latestVerifiedVisit = FieldVisit::withoutGlobalScope(TenantScope::class)
-                ->where('community_id', $communityModel->id)
-                ->where('visit_status', VisitStatus::Verified)
-                ->latest('visit_date')
-                ->first();
-
-            $latestVerifiedReport = PublicReport::withoutGlobalScope(TenantScope::class)
-                ->where('community_id', $communityModel->id)
-                ->where('status', ReportStatus::Verified)
-                ->latest()
-                ->first();
-
-            $hasPendingReport = PublicReport::withoutGlobalScope(TenantScope::class)
-                ->where('community_id', $communityModel->id)
-                ->where('status', ReportStatus::Pending)
-                ->exists();
-        }
-
-        if ($latestVerifiedVisit !== null) {
-            $hasFacility = (bool) $latestVerifiedVisit->has_school_verified
-                || (bool) $latestVerifiedVisit->has_health_centre_verified
-                || (bool) $latestVerifiedVisit->has_water_pump_verified;
-
-            $households = $latestVerifiedVisit->households_counted ?? $communityModel->estimated_households ?? 0;
-
-            if ($hasFacility && $households > 200) {
-                return [
-                    'level' => 'critical',
-                    'label' => 'Critical Need',
-                    'color' => '#E63946',
-                    'ring' => 'verified',
-                ];
-            }
-
-            return [
-                'level' => 'moderate',
-                'label' => 'Moderate Need',
-                'color' => '#FFC93C',
-                'ring' => 'verified',
-            ];
-        }
-
-        if ($latestVerifiedReport !== null) {
-            return [
-                'level' => 'high',
-                'label' => 'High Need',
-                'color' => '#F5A623',
-                'ring' => 'verified',
-            ];
-        }
-
-        if ($hasPendingReport === true) {
-            return [
-                'level' => 'unverified',
-                'label' => 'Unverified',
-                'color' => '#94A3B8',
-                'ring' => 'dashed',
-            ];
-        }
-
-        return [
-            'level' => 'unassessed',
-            'label' => 'Unassessed',
-            'color' => '#94A3B8',
-            'ring' => 'none',
-        ];
+        return $this->assessmentService->getFrdForCommunity(
+            $community,
+            $activeAssessment,
+            $hasPendingReport,
+            $preloaded,
+        );
     }
 
     /**
@@ -385,7 +323,7 @@ class GisService
 
         $communityIds = $communities->pluck('id')->all();
 
-        // Batch-load latest reports & verified visits in 2 queries total (zero N+1)
+        // Batch-load latest reports, verified visits & active assessments in 3 queries total (zero N+1)
         $reportsByCommunity = PublicReport::query()
             ->whereIn('community_id', $communityIds)
             ->orderByDesc('created_at')
@@ -397,6 +335,13 @@ class GisService
             ->where('visit_status', VisitStatus::Verified)
             ->orderByDesc('visit_date')
             ->get(['id', 'community_id', 'visit_status', 'households_counted', 'has_school_verified', 'has_health_centre_verified', 'has_water_pump_verified', 'visit_date'])
+            ->groupBy('community_id');
+
+        $assessmentsByCommunity = Assessment::query()
+            ->whereIn('community_id', $communityIds)
+            ->whereIn('status', [AssessmentStatus::Approved->value, AssessmentStatus::Calculated->value])
+            ->orderByDesc('created_at')
+            ->get(['id', 'community_id', 'status', 'frd_level', 'frd_score'])
             ->groupBy('community_id');
 
         $statusFilter = ! empty($filters['status']) && $filters['status'] !== 'all' ? (string) $filters['status'] : null;
@@ -413,12 +358,16 @@ class GisService
             /** @var FieldVisit|null $verifiedVisit */
             $verifiedVisit = $visitsByCommunity->get($community->id, collect())->first();
 
+            /** @var Assessment|null $activeAssessment */
+            $activeAssessment = $assessmentsByCommunity->get($community->id, collect())->first();
+
             $frd = $this->getFrdForCommunity(
                 $community,
                 $verifiedReport,
                 $verifiedVisit,
                 $hasPending,
                 preloaded: true,
+                activeAssessment: $activeAssessment,
             );
 
             $derivedStatus = match (true) {
@@ -495,12 +444,19 @@ class GisService
             ->latest('visit_date')
             ->first();
 
+        $activeAssessment = Assessment::query()
+            ->where('community_id', $community->id)
+            ->whereIn('status', [AssessmentStatus::Approved->value, AssessmentStatus::Calculated->value])
+            ->latest()
+            ->first();
+
         $frd = $this->getFrdForCommunity(
             $community,
             $latestVerifiedReport,
             $latestVerifiedVisit,
             $latestPendingReport !== null,
             preloaded: true,
+            activeAssessment: $activeAssessment,
         );
 
         $photos = [];
@@ -576,17 +532,12 @@ class GisService
             ->when(! empty($filters['lga_id']), fn (Builder $q) => $q->where('lga_id', (int) $filters['lga_id']))
             ->when(! empty($filters['ward_id']), fn (Builder $q) => $q->where('ward_id', (int) $filters['ward_id']));
 
-        $criticalVisits = FieldVisit::query()
+        $criticalCount = Assessment::query()
             ->when($assignedLgas !== null, fn (Builder $q) => $q->whereIn('lga_id', $assignedLgas))
             ->when(! empty($filters['state_id']), fn (Builder $q) => $q->where('state_id', (int) $filters['state_id']))
             ->when(! empty($filters['lga_id']), fn (Builder $q) => $q->where('lga_id', (int) $filters['lga_id']))
-            ->where('visit_status', VisitStatus::Verified)
-            ->where('households_counted', '>', 200)
-            ->where(function (Builder $q): void {
-                $q->where('has_school_verified', true)
-                    ->orWhere('has_health_centre_verified', true)
-                    ->orWhere('has_water_pump_verified', true);
-            })
+            ->whereIn('status', [AssessmentStatus::Approved->value, AssessmentStatus::Calculated->value])
+            ->where('frd_level', FrdLevel::Critical)
             ->distinct('community_id')
             ->count('community_id');
 
@@ -594,7 +545,7 @@ class GisService
             'total_communities' => (clone $commQuery)->count(),
             'pending' => (clone $reportQuery)->where('status', ReportStatus::Pending)->count(),
             'verified' => (clone $reportQuery)->where('status', ReportStatus::Verified)->count(),
-            'critical' => $criticalVisits,
+            'critical' => $criticalCount,
         ];
     }
 

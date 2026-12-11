@@ -95,9 +95,15 @@ class CreateTenant
                 'tenant_id' => $tenant->id,
                 'state_id' => $tenant->state_id,
                 'name' => $appliance->name,
-                'category' => $appliance->category,
-                'rated_watts' => $appliance->rated_watts,
-                'daily_hours' => $appliance->daily_hours,
+                'category' => $appliance->category->value,
+                'wattage' => $appliance->wattage ?: $appliance->rated_watts,
+                'typical_hours_per_day' => (float) $appliance->typical_hours_per_day > 0 ? $appliance->typical_hours_per_day : $appliance->daily_hours,
+                'is_essential' => $appliance->is_essential,
+                'is_productive' => $appliance->is_productive,
+                'sort_order' => $appliance->sort_order,
+                'is_active' => true,
+                'rated_watts' => $appliance->wattage ?: $appliance->rated_watts,
+                'daily_hours' => (float) $appliance->typical_hours_per_day > 0 ? $appliance->typical_hours_per_day : $appliance->daily_hours,
                 'is_default' => false,
             ]);
         }

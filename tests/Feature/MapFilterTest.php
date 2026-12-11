@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\AssessmentStatus;
+use App\Enums\FrdLevel;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Enums\VisitStatus;
+use App\Models\Assessment;
 use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\Lga;
@@ -51,6 +54,12 @@ it('filters map communities by FRD, status, search name, and combined criteria',
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'ward_id' => $ward->id,
         'community_id' => $criticalComm->id, 'collector_id' => $admin->id,
         'visit_status' => VisitStatus::Verified, 'households_counted' => 450, 'has_health_centre_verified' => true,
+    ]);
+
+    Assessment::factory()->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'ward_id' => $ward->id,
+        'community_id' => $criticalComm->id, 'assessor_id' => $admin->id,
+        'status' => AssessmentStatus::Calculated, 'frd_level' => FrdLevel::Critical, 'frd_score' => 82.0,
     ]);
 
     PublicReport::factory()->create([

@@ -1,5 +1,11 @@
 <?php
 
+use App\Livewire\Assessment\ApplianceLibrary;
+use App\Livewire\Assessment\AssessmentDetail;
+use App\Livewire\Assessment\AssessmentForm;
+use App\Livewire\Assessment\AssessmentList;
+use App\Livewire\Assessment\AssessmentParameters;
+use App\Livewire\Assessment\SolarProfiles;
 use App\Livewire\Field\BulkImport;
 use App\Livewire\Field\FieldVisitForm;
 use App\Livewire\Field\MyVisits;
@@ -42,12 +48,21 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
 
             // GIS Map (Step 4)
             Route::get('/map', MapPage::class)->name('map');
+
+            // Energy Needs Assessment & Settings (Step 5)
+            Route::get('/assessments', AssessmentList::class)->name('assessments.index');
+            Route::get('/assessments/create', AssessmentForm::class)->name('assessments.create');
+            Route::get('/assessments/{assessment}', AssessmentDetail::class)->name('assessments.show');
+            Route::get('/assessments/{assessment}/edit', AssessmentForm::class)->name('assessments.edit');
+            Route::get('/settings/assessment-parameters', AssessmentParameters::class)->name('settings.parameters');
+            Route::get('/settings/appliances', ApplianceLibrary::class)->name('settings.appliances');
+            Route::get('/settings/solar-profiles', SolarProfiles::class)->name('settings.solar');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -96,5 +111,14 @@ Route::prefix('{tenantSlug}')
 
             // GIS Map (Step 4)
             Route::get('/map', MapPage::class)->name('map');
+
+            // Energy Needs Assessment & Settings (Step 5)
+            Route::get('/assessments', AssessmentList::class)->name('assessments.index');
+            Route::get('/assessments/create', AssessmentForm::class)->name('assessments.create');
+            Route::get('/assessments/{assessment}', AssessmentDetail::class)->name('assessments.show');
+            Route::get('/assessments/{assessment}/edit', AssessmentForm::class)->name('assessments.edit');
+            Route::get('/settings/assessment-parameters', AssessmentParameters::class)->name('settings.parameters');
+            Route::get('/settings/appliances', ApplianceLibrary::class)->name('settings.appliances');
+            Route::get('/settings/solar-profiles', SolarProfiles::class)->name('settings.solar');
         });
     });
