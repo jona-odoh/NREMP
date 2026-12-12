@@ -4,6 +4,7 @@ use App\Models\Assessment;
 use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\Lga;
+use App\Models\PrioritisationRun;
 use App\Models\PublicReport;
 use App\Models\Recommendation;
 use App\Models\State;
@@ -173,4 +174,43 @@ it('isolates Kogi recommendations so they are not visible in Niger tenant', func
 
     app(TenantContext::class)->set($kogiTenant);
     expect(Recommendation::query()->find($rec->id)?->id)->toBe($rec->id);
+});
+
+it('isolates Kogi prioritisation runs from Niger tenant and keeps national runs Federal-only', function (): void {
+    $kogi = State::query()->where('code', 'KG')->firstOrFail();
+    $niger = State::query()->where('code', 'NG')->firstOrFail();
+
+    $kogiTenant = Tenant::factory()->create(['slug' => 'kogi', 'state_id' => $kogi->id]);
+    $nigerTenant = Tenant::factory()->create(['slug' => 'niger', 'state_id' => $niger->id]);
+    $user = User::factory()->create(['tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id]);
+
+    $kogiRun = PrioritisationRun::factory()->create([
+        'tenant_id' => $kogiTenant->id,
+        'state_id' => $kogi->id,
+        'scope' => 'state',
+        'created_by' => $user->id,
+    ]);
+
+    $nationalRun = PrioritisationRun::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => null,
+        'scope' => 'national',
+        'state_id' => null,
+        'lga_id' => null,
+        'name' => 'National Priority Run',
+        'weights_snapshot' => ['need' => 30, 'population' => 25, 'institutions' => 20, 'cost_effectiveness' => 15, 'feasibility' => 10],
+        'equity_modifier_enabled' => false,
+        'equity_boost_value' => 0,
+        'total_communities_ranked' => 0,
+        'total_capex' => 0,
+        'created_by' => $user->id,
+        'status' => 'published',
+    ]);
+
+    app(TenantContext::class)->set($nigerTenant);
+    expect(PrioritisationRun::query()->find($kogiRun->id))->toBeNull()
+        ->and(PrioritisationRun::query()->find($nationalRun->id))->toBeNull();
+
+    app(TenantContext::class)->set($kogiTenant);
+    expect(PrioritisationRun::query()->find($kogiRun->id)?->id)->toBe($kogiRun->id)
+        ->and(PrioritisationRun::query()->find($nationalRun->id))->toBeNull();
 });

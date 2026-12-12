@@ -52,6 +52,22 @@
                class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('map.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                 <span>National GIS Map</span>
             </a>
+
+            <div class="mt-5 border-t border-night-800 pt-4">
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Planning &amp; Reports</p>
+                <a href="{{ route('prioritisation.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('prioritisation.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>National Prioritisation</span>
+                </a>
+                <a href="{{ route('plans.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('plans.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Investment Plans</span>
+                </a>
+                <a href="{{ route('reports.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Reports Hub</span>
+                </a>
+            </div>
         @else
             <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">State Portal</p>
             <a href="{{ route('tenant.path.dashboard', ['tenantSlug' => $currentTenant->slug]) }}"
@@ -112,6 +128,22 @@
                 <a href="{{ route('tenant.path.settings.cost-templates', ['tenantSlug' => $currentTenant->slug]) }}"
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.settings.cost-templates') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Cost Templates</span>
+                </a>
+            </div>
+
+            <div class="mt-5 border-t border-night-800 pt-4">
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Planning &amp; Reports</p>
+                <a href="{{ route('tenant.path.prioritisation.index', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.prioritisation.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Prioritisation</span>
+                </a>
+                <a href="{{ route('tenant.path.plans.index', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.plans.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Investment Plans</span>
+                </a>
+                <a href="{{ route('tenant.path.reports.index', ['tenantSlug' => $currentTenant->slug]) }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Reports Hub</span>
                 </a>
             </div>
 

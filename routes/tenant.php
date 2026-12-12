@@ -14,6 +14,13 @@ use App\Livewire\Field\VerificationQueue;
 use App\Livewire\Field\VisitDetail;
 use App\Livewire\Geography\GeographyExplorer;
 use App\Livewire\Gis\MapPage;
+use App\Livewire\Planning\CreateInvestmentPlan;
+use App\Livewire\Planning\CreatePrioritisationRun;
+use App\Livewire\Planning\InvestmentPlanDetail;
+use App\Livewire\Planning\InvestmentPlanList;
+use App\Livewire\Planning\PrioritisationDetail;
+use App\Livewire\Planning\PrioritisationList;
+use App\Livewire\Planning\ReportsHub;
 use App\Livewire\Public\ReportForm;
 use App\Livewire\Public\TrackReport;
 use App\Livewire\Public\TrackResult;
@@ -67,12 +74,21 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
             Route::get('/recommendations/generate', GenerateRecommendation::class)->name('recommendations.generate');
             Route::get('/recommendations/{recommendation}', RecommendationDetail::class)->name('recommendations.show');
             Route::get('/settings/cost-templates', CostTemplates::class)->name('settings.cost-templates');
+
+            // Prioritisation, Investment Planning & Reporting (Step 7)
+            Route::get('/prioritisation', PrioritisationList::class)->name('prioritisation.index');
+            Route::get('/prioritisation/create', CreatePrioritisationRun::class)->name('prioritisation.create');
+            Route::get('/prioritisation/{run}', PrioritisationDetail::class)->name('prioritisation.show');
+            Route::get('/plans', InvestmentPlanList::class)->name('plans.index');
+            Route::get('/plans/create', CreateInvestmentPlan::class)->name('plans.create');
+            Route::get('/plans/{plan}', InvestmentPlanDetail::class)->name('plans.show');
+            Route::get('/reports', ReportsHub::class)->name('reports.index');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|recommendations|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -136,5 +152,14 @@ Route::prefix('{tenantSlug}')
             Route::get('/recommendations/generate', GenerateRecommendation::class)->name('recommendations.generate');
             Route::get('/recommendations/{recommendation}', RecommendationDetail::class)->name('recommendations.show');
             Route::get('/settings/cost-templates', CostTemplates::class)->name('settings.cost-templates');
+
+            // Prioritisation, Investment Planning & Reporting (Step 7)
+            Route::get('/prioritisation', PrioritisationList::class)->name('prioritisation.index');
+            Route::get('/prioritisation/create', CreatePrioritisationRun::class)->name('prioritisation.create');
+            Route::get('/prioritisation/{run}', PrioritisationDetail::class)->name('prioritisation.show');
+            Route::get('/plans', InvestmentPlanList::class)->name('plans.index');
+            Route::get('/plans/create', CreateInvestmentPlan::class)->name('plans.create');
+            Route::get('/plans/{plan}', InvestmentPlanDetail::class)->name('plans.show');
+            Route::get('/reports', ReportsHub::class)->name('reports.index');
         });
     });
