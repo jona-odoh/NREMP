@@ -33,30 +33,29 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-surface text-ink dark:bg-night-950 dark:text-white flex flex-col">
-    <header class="sticky top-0 z-40 border-b border-night-800 bg-night-900/95 backdrop-blur text-white">
+    <header x-data="{ mobileMenuOpen: false }" class="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur text-ink dark:border-night-800 dark:bg-night-900/95 dark:text-white">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-button bg-sun-500 text-night-900 font-display font-bold text-sm tracking-tight">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+                <span class="flex h-9 w-9 items-center justify-center rounded-button bg-power-800 text-white font-display font-bold text-sm tracking-tight">
                     RE
                 </span>
-                <div class="leading-tight">
-                    <span class="block font-display text-sm font-bold tracking-wide text-white">REMP</span>
-                    <span class="block text-[11px] text-power-100/80">Rural Electrification Platform</span>
-                </div>
+                <span class="flex items-center gap-1 font-display text-lg font-bold tracking-tight text-power-800 dark:text-white">
+                    REMP
+                    <span class="inline-block h-2 w-2 rounded-full bg-sun-500" aria-hidden="true"></span>
+                </span>
             </a>
 
-            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
-                <a href="{{ route('home') }}" class="hover:text-sun-400 transition-colors">Overview</a>
-                <a href="{{ route('pricing') }}" class="hover:text-sun-400 transition-colors">Pricing</a>
-                <a href="{{ route('public.report') }}" class="hover:text-sun-400 transition-colors">Report Power Need</a>
-                <a href="{{ route('public.track') }}" class="hover:text-sun-400 transition-colors">Track Report</a>
-                <a href="{{ route('api-docs') }}" class="hover:text-sun-400 transition-colors">API Docs</a>
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted dark:text-white/80" aria-label="Main navigation">
+                <a href="{{ route('home') }}#how-it-works" class="hover:text-power-800 dark:hover:text-sun-400 transition-colors">How it Works</a>
+                <a href="{{ route('home') }}#features" class="hover:text-power-800 dark:hover:text-sun-400 transition-colors">Features</a>
+                <a href="{{ route('pricing') }}" class="hover:text-power-800 dark:hover:text-sun-400 transition-colors">Pricing</a>
+                <a href="{{ route('api-docs') }}" class="hover:text-power-800 dark:hover:text-sun-400 transition-colors">API Docs</a>
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
                 <button type="button"
                         @click="toggleTheme()"
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-button border border-night-700 bg-night-800 text-white/80 hover:text-sun-400 transition-colors"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-button border border-border bg-surface text-ink hover:border-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white/80 transition-colors"
                         aria-label="Toggle color theme">
                     <svg x-show="!dark" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
@@ -67,16 +66,42 @@
                 </button>
 
                 @auth
-                    <a href="{{ auth()->user()->isSuperAdmin() ? route('platform.dashboard') : route('dashboard') }}"
-                       class="inline-flex items-center justify-center rounded-button bg-sun-500 px-4 py-2 text-sm font-semibold text-night-900 hover:bg-sun-400 transition-colors">
+                    <a href="{{ auth()->user()->isSuperAdmin() ? route('super-admin.dashboard') : route('dashboard') }}"
+                       class="hidden sm:inline-flex items-center justify-center rounded-button bg-power-800 px-4 py-2 text-sm font-semibold text-white hover:bg-power-700 transition-colors">
                         Open Portal
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="inline-flex items-center justify-center rounded-button bg-sun-500 px-4 py-2 text-sm font-semibold text-night-900 hover:bg-sun-400 transition-colors">
-                        Sign In
+                       class="hidden sm:inline-flex items-center justify-center rounded-button px-3.5 py-2 text-sm font-medium text-ink hover:bg-surface dark:text-white dark:hover:bg-night-800 transition-colors">
+                        Login
+                    </a>
+                    <a href="{{ route('onboarding.register') }}"
+                       class="hidden sm:inline-flex items-center justify-center rounded-button bg-power-800 px-4 py-2 text-sm font-semibold text-white hover:bg-power-700 transition-colors">
+                        Start Free Trial
                     </a>
                 @endauth
+
+                <button type="button"
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        :aria-expanded="mobileMenuOpen.toString()"
+                        aria-label="Toggle mobile menu"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-button border border-border text-ink hover:bg-surface dark:border-night-700 dark:text-white md:hidden">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div x-show="mobileMenuOpen" x-transition style="display: none;" class="border-t border-border bg-card px-4 py-4 space-y-2 text-sm dark:border-night-800 dark:bg-night-900 md:hidden">
+            <a href="{{ route('home') }}#how-it-works" @click="mobileMenuOpen = false" class="block rounded-button px-3 py-2 font-medium text-ink hover:bg-surface dark:text-white dark:hover:bg-night-800">How it Works</a>
+            <a href="{{ route('home') }}#features" @click="mobileMenuOpen = false" class="block rounded-button px-3 py-2 font-medium text-ink hover:bg-surface dark:text-white dark:hover:bg-night-800">Features</a>
+            <a href="{{ route('pricing') }}" @click="mobileMenuOpen = false" class="block rounded-button px-3 py-2 font-medium text-ink hover:bg-surface dark:text-white dark:hover:bg-night-800">Pricing</a>
+            <a href="{{ route('api-docs') }}" @click="mobileMenuOpen = false" class="block rounded-button px-3 py-2 font-medium text-ink hover:bg-surface dark:text-white dark:hover:bg-night-800">API Docs</a>
+            <div class="flex flex-col gap-2 pt-2 border-t border-border dark:border-night-800">
+                <a href="{{ route('login') }}" class="block rounded-button border border-border px-3 py-2 text-center font-medium text-ink dark:border-night-700 dark:text-white">Login</a>
+                <a href="{{ route('onboarding.register') }}" class="block rounded-button bg-power-800 px-3 py-2 text-center font-semibold text-white">Start Free Trial</a>
             </div>
         </div>
     </header>

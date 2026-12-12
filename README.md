@@ -55,7 +55,7 @@ php vendor/phpstan/phpstan/phpstan analyse --memory-limit=512M
 - **Deployment Checklist UI:** `GET /admin/deployment-checklist` (Federal Super Admin only).
 
 ## Public & Launch URLs
-- **Landing:** `/`
+- **Landing:** `/` *(Layout inspired by Skilline structure; all copy, brand tokens, and HTML/SVG assets are 100% original REMP)*
 - **Pricing:** `/pricing` (Monthly/Yearly toggle, 4 plans, comparison table, FAQ)
 - **Self-Serve Onboarding:** `/register-tenant`
 - **Legal:** `/terms`, `/privacy`, `/cookies`

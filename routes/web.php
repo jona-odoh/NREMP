@@ -95,11 +95,26 @@ Route::get('/', function (
         ]);
     }
 
+    $plans = Cache::remember('public:landing:plans', now()->addMinutes(30), static function (): array {
+        return SubscriptionPlan::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get(['slug', 'name', 'price_ngn', 'max_users', 'max_communities', 'max_states'])
+            ->map(static fn (SubscriptionPlan $p): array => [
+                'slug' => $p->slug,
+                'name' => $p->name,
+                'price_ngn' => (float) $p->price_ngn,
+                'max_users' => $p->max_users,
+                'max_communities' => $p->max_communities,
+                'max_states' => $p->max_states,
+            ])
+            ->keyBy('slug')
+            ->all();
+    });
+
     return view('public.landing', [
-        'summary' => $geographyService->nationalSummary(),
-        'tenants' => $tenantService->listTenants(),
-        'reportStats' => $reportingService->publicStats(),
         'landingStats' => $dashboardService->getPublicLandingStats(),
+        'plans' => $plans,
     ]);
 })->name('home');
 

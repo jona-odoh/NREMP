@@ -723,6 +723,7 @@ class DashboardService
 
         return [
             'communities_reported' => $fed['kpis']['reports_received'],
+            'communities_assessed' => $fed['kpis']['communities_assessed'],
             'states_covered' => $statesCovered,
             'total_demand_kw' => $fed['kpis']['total_demand_kw'],
             'communities_verified' => $fed['kpis']['reports_verified'],
