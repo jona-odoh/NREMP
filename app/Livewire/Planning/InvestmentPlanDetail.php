@@ -24,13 +24,20 @@ class InvestmentPlanDetail extends Component
 {
     public InvestmentPlan $plan;
 
-    public function mount(int $plan): void
+    public int $planId;
+
+    public function mount(InvestmentPlan|int|string $plan): void
     {
         /** @var User $user */
         $user = Auth::user();
-        $this->plan = InvestmentPlan::withoutGlobalScope(TenantScope::class)
-            ->with(['state', 'creator', 'approver'])
-            ->findOrFail($plan);
+        $resolved = $plan instanceof InvestmentPlan
+            ? $plan->load(['state', 'creator', 'approver'])
+            : InvestmentPlan::withoutGlobalScope(TenantScope::class)
+                ->with(['state', 'creator', 'approver'])
+                ->findOrFail((int) $plan);
+
+        $this->plan = $resolved;
+        $this->planId = $resolved->id;
 
         abort_unless(Gate::forUser($user)->allows('view', $this->plan), 403);
     }

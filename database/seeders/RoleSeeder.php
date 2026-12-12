@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\Tenant;
+use App\Services\PermissionCatalog;
 use App\Services\TenantContext;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
@@ -13,6 +14,8 @@ use Spatie\Permission\PermissionRegistrar;
 class RoleSeeder extends Seeder
 {
     /**
+     * Legacy Step 1 permissions preserved for backward compatibility.
+     *
      * @var list<string>
      */
     public const array PERMISSIONS = [
@@ -33,11 +36,19 @@ class RoleSeeder extends Seeder
         'planning.edit',
     ];
 
+    /**
+     * @return list<string>
+     */
+    public static function allPermissions(): array
+    {
+        return array_values(array_unique(array_merge(self::PERMISSIONS, PermissionCatalog::all())));
+    }
+
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (self::PERMISSIONS as $permission) {
+        foreach (self::allPermissions() as $permission) {
             Permission::findOrCreate($permission, 'web');
         }
 
@@ -53,26 +64,48 @@ class RoleSeeder extends Seeder
         $previousTeamId = getPermissionsTeamId();
         setPermissionsTeamId(TenantContext::FEDERAL_TEAM_ID);
 
+        foreach (self::allPermissions() as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $catalogDefaults = PermissionCatalog::defaultRolePermissions();
+
         $superAdmin = Role::firstOrCreate([
             'tenant_id' => TenantContext::FEDERAL_TEAM_ID,
             'name' => UserRole::SuperAdmin->value,
             'guard_name' => 'web',
         ]);
-        $superAdmin->syncPermissions(self::PERMISSIONS);
+        $superAdmin->syncPermissions(self::allPermissions());
+
+        $federalAdmin = Role::firstOrCreate([
+            'tenant_id' => TenantContext::FEDERAL_TEAM_ID,
+            'name' => 'Federal Admin',
+            'guard_name' => 'web',
+        ]);
+        $federalAdmin->syncPermissions(array_values(array_unique(array_merge(
+            self::PERMISSIONS,
+            $catalogDefaults['Federal Admin'] ?? [],
+        ))));
 
         $energyAnalyst = Role::firstOrCreate([
             'tenant_id' => TenantContext::FEDERAL_TEAM_ID,
             'name' => UserRole::EnergyAnalyst->value,
             'guard_name' => 'web',
         ]);
-        $energyAnalyst->syncPermissions(['tenants.view', 'geography.view', 'communities.view', 'planning.view', 'planning.edit']);
+        $energyAnalyst->syncPermissions(array_values(array_unique(array_merge(
+            ['tenants.view', 'geography.view', 'communities.view', 'planning.view', 'planning.edit'],
+            $catalogDefaults[UserRole::EnergyAnalyst->value] ?? [],
+        ))));
 
         $stakeholder = Role::firstOrCreate([
             'tenant_id' => TenantContext::FEDERAL_TEAM_ID,
             'name' => UserRole::StakeholderViewer->value,
             'guard_name' => 'web',
         ]);
-        $stakeholder->syncPermissions(['tenants.view', 'geography.view', 'communities.view', 'planning.view']);
+        $stakeholder->syncPermissions(array_values(array_unique(array_merge(
+            ['tenants.view', 'geography.view', 'communities.view', 'planning.view'],
+            $catalogDefaults[UserRole::StakeholderViewer->value] ?? [],
+        ))));
 
         setPermissionsTeamId($previousTeamId);
     }
@@ -82,11 +115,13 @@ class RoleSeeder extends Seeder
         $previousTeamId = getPermissionsTeamId();
         setPermissionsTeamId($tenantId);
 
-        foreach (self::PERMISSIONS as $permission) {
+        foreach (self::allPermissions() as $permission) {
             Permission::findOrCreate($permission, 'web');
         }
 
-        $rolePermissions = [
+        $catalogDefaults = PermissionCatalog::defaultRolePermissions();
+
+        $legacyMap = [
             UserRole::StateAdmin->value => [
                 'geography.view', 'geography.manage',
                 'communities.view', 'communities.create', 'communities.update', 'communities.verify',
@@ -114,13 +149,14 @@ class RoleSeeder extends Seeder
             ],
         ];
 
-        foreach ($rolePermissions as $roleName => $permissions) {
+        foreach ($legacyMap as $roleName => $legacyPerms) {
             $role = Role::firstOrCreate([
                 'tenant_id' => $tenantId,
                 'name' => $roleName,
                 'guard_name' => 'web',
             ]);
-            $role->syncPermissions($permissions);
+            $merged = array_values(array_unique(array_merge($legacyPerms, $catalogDefaults[$roleName] ?? [])));
+            $role->syncPermissions($merged);
         }
 
         setPermissionsTeamId($previousTeamId);

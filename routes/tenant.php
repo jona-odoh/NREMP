@@ -6,6 +6,7 @@ use App\Livewire\Assessment\AssessmentForm;
 use App\Livewire\Assessment\AssessmentList;
 use App\Livewire\Assessment\AssessmentParameters;
 use App\Livewire\Assessment\SolarProfiles;
+use App\Livewire\Billing\BillingPage;
 use App\Livewire\Dashboard\CollectorDashboard;
 use App\Livewire\Dashboard\ComparisonView;
 use App\Livewire\Dashboard\LgaDashboard;
@@ -47,7 +48,7 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
     ->middleware(['tenant.resolve'])
     ->name('tenant.subdomain.')
     ->group(function (): void {
-        Route::middleware('auth')->group(function (): void {
+        Route::middleware(['auth', 'subscription.active'])->group(function (): void {
             Route::get('/dashboard', TenantDashboard::class)->name('dashboard');
             Route::get('/users/invite', InviteUser::class)->name('users.invite');
             Route::get('/geography', GeographyExplorer::class)->name('geography');
@@ -93,12 +94,15 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
             Route::get('/dashboard/lga/{lgaId}', LgaDashboard::class)->name('dashboard.lga');
             Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
             Route::get('/compare', ComparisonView::class)->name('compare');
+
+            // Tenant Subscription & Billing (Step 9 — exempt from paywall redirect)
+            Route::get('/billing', BillingPage::class)->name('billing');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -131,7 +135,7 @@ Route::prefix('{tenantSlug}')
         Route::get('/track', TrackReport::class)->name('track');
         Route::get('/track/{tracking_code}', TrackResult::class)->name('track.show');
 
-        Route::middleware('auth')->group(function (): void {
+        Route::middleware(['auth', 'subscription.active'])->group(function (): void {
             Route::get('/dashboard', TenantDashboard::class)->name('dashboard');
             Route::get('/users/invite', InviteUser::class)->name('users.invite');
             Route::get('/geography', GeographyExplorer::class)->name('geography');
@@ -177,5 +181,8 @@ Route::prefix('{tenantSlug}')
             Route::get('/dashboard/lga/{lgaId}', LgaDashboard::class)->name('dashboard.lga');
             Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
             Route::get('/compare', ComparisonView::class)->name('compare');
+
+            // Tenant Subscription & Billing (Step 9 — exempt from paywall redirect)
+            Route::get('/billing', BillingPage::class)->name('billing');
         });
     });

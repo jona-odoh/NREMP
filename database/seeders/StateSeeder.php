@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\State;
 use Database\Seeders\Data\NigeriaGazette;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class StateSeeder extends Seeder
@@ -33,5 +34,7 @@ class StateSeeder extends Seeder
             ['code'],
             ['name', 'slug', 'capital', 'zone', 'is_fct', 'updated_at'],
         );
+
+        Cache::forget('geo:states:all');
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Livewire\Auth\Login;
+use App\Livewire\Billing\BillingPage;
 use App\Livewire\Dashboard\CollectorDashboard;
 use App\Livewire\Dashboard\ComparisonView;
 use App\Livewire\Dashboard\DeploymentChecklist;
@@ -28,6 +29,7 @@ use App\Models\User;
 use App\Scopes\TenantScope;
 use App\Services\DashboardService;
 use App\Services\GeographyService;
+use App\Services\PaymentService;
 use App\Services\PublicReportingService;
 use App\Services\TenantContext;
 use App\Services\TenantService;
@@ -130,7 +132,7 @@ Route::get('/dashboard', function () {
     $user = Auth::user();
 
     if ($user->isSuperAdmin()) {
-        return redirect()->route('dashboard.federal');
+        return redirect()->route('super-admin.dashboard');
     }
 
     if ($user->hasRoleInTenant(UserRole::FieldCollector)) {
@@ -174,6 +176,18 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
     Route::get('/compare', ComparisonView::class)->name('compare');
     Route::get('/admin/deployment-checklist', DeploymentChecklist::class)->name('admin.deployment-checklist');
+
+    // Tenant Billing & Paystack Callback (Step 9)
+    Route::get('/billing', BillingPage::class)->name('billing.index');
+    Route::get('/billing/callback', function (Request $request, PaymentService $paymentService) {
+        $reference = (string) $request->query('reference', '');
+        /** @var User $user */
+        $user = Auth::user();
+        $result = $paymentService->verifyPaystack($reference, $user);
+
+        return redirect()->route('billing.index')
+            ->with($result['success'] ? 'status' : 'error', $result['message']);
+    })->name('billing.callback');
 
     Route::get('/geography', GeographyExplorer::class)->name('geography.index');
     Route::get('/map', MapPage::class)->name('map.index');

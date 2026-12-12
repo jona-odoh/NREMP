@@ -35,6 +35,35 @@
     <!-- Navigation -->
     <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5 text-sm">
         @if($isFederal)
+            @if(auth()->user()?->isSuperAdmin())
+                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-sun-400">SaaS Platform</p>
+                <a href="{{ route('super-admin.dashboard') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.dashboard') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Super Admin</span>
+                </a>
+                <a href="{{ route('super-admin.tenants.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.tenants.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>SaaS Tenants</span>
+                </a>
+                <a href="{{ route('super-admin.roles.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.roles.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Role Builder</span>
+                </a>
+                <a href="{{ route('super-admin.user-roles.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.user-roles.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>User Roles</span>
+                </a>
+                <a href="{{ route('super-admin.plans.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.plans.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Subscription Plans</span>
+                </a>
+                <a href="{{ route('super-admin.payments.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.payments.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Payments</span>
+                </a>
+                <div class="my-3 border-t border-night-800"></div>
+            @endif
+
             <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Overview</p>
             <a href="{{ route('dashboard.federal') }}"
                class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('dashboard.federal') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
@@ -162,6 +191,12 @@
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Reports Hub</span>
                 </a>
+                @if(auth()->user()?->isSuperAdmin() || auth()->user()?->can('subscriptions.view'))
+                    <a href="{{ route('tenant.path.billing', ['tenantSlug' => $currentTenant->slug]) }}"
+                       class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.billing') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                        <span>Billing &amp; Plan</span>
+                    </a>
+                @endif
             </div>
 
             @if(auth()->user()?->isSuperAdmin())

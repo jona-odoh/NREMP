@@ -20,11 +20,11 @@ class LgaDashboard extends Component
 
     public string $period = 'all';
 
-    public function mount(int $lgaId): void
+    public function mount(int|string $lgaId): void
     {
         /** @var User $user */
         $user = Auth::user();
-        $lga = Lga::withoutGlobalScope(TenantScope::class)->findOrFail($lgaId);
+        $lga = Lga::withoutGlobalScope(TenantScope::class)->findOrFail((int) $lgaId);
 
         $assignedIds = is_array($user->assigned_lga_ids) ? array_map('intval', $user->assigned_lga_ids) : [];
         $allowed = $user->isSuperAdmin()

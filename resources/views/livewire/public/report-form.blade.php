@@ -119,7 +119,7 @@
                                 <x-select label="State *" name="state_id" wire:model.live="state_id" required>
                                     <option value="">Select State...</option>
                                     @foreach($states as $state)
-                                        <option value="{{ $state->id }}">{{ $state->name }} ({{ $state->code }})</option>
+                                        <option value="{{ $state['id'] }}">{{ $state['name'] }} ({{ $state['code'] }})</option>
                                     @endforeach
                                 </x-select>
                             </div>
@@ -128,7 +128,7 @@
                                 <x-select label="Local Government Area (LGA) *" name="lga_id" wire:model.live="lga_id" :disabled="!$state_id" required>
                                     <option value="">{{ $state_id ? 'Select LGA...' : 'Select a State first' }}</option>
                                     @foreach($lgas as $lga)
-                                        <option value="{{ $lga->id }}">{{ $lga->name }}</option>
+                                        <option value="{{ $lga['id'] }}">{{ $lga['name'] }}</option>
                                     @endforeach
                                 </x-select>
                                 <p wire:loading wire:target="state_id" class="mt-1 text-xs text-muted">Loading LGAs...</p>
@@ -138,7 +138,7 @@
                                 <x-select label="Ward" name="ward_id" wire:model.live="ward_id" :disabled="!$lga_id">
                                     <option value="">{{ $lga_id ? 'Select Ward...' : 'Select an LGA first' }}</option>
                                     @foreach($wards as $ward)
-                                        <option value="{{ $ward->id }}">{{ $ward->name }}</option>
+                                        <option value="{{ $ward['id'] }}">{{ $ward['name'] }}</option>
                                     @endforeach
                                 </x-select>
                                 <p wire:loading wire:target="lga_id" class="mt-1 text-xs text-muted">Loading Wards...</p>
@@ -149,7 +149,7 @@
                                     <x-select label="Community *" name="community_id" wire:model.live="community_id" :disabled="!$ward_id">
                                         <option value="">{{ $ward_id ? 'Select Community...' : 'Select a Ward first' }}</option>
                                         @foreach($communities as $community)
-                                            <option value="{{ $community->id }}">{{ $community->name }}</option>
+                                            <option value="{{ $community['id'] }}">{{ $community['name'] }}</option>
                                         @endforeach
                                     </x-select>
                                     <p wire:loading wire:target="ward_id" class="mt-1 text-xs text-muted">Loading Communities...</p>

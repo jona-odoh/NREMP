@@ -29,7 +29,10 @@
                 ] as $slider)
                     <div>
                         <label class="flex justify-between text-xs font-medium">
-                            <span>{{ $slider['label'] }}</span>
+                            <span>
+                                {{ $slider['label'] }}
+                                <x-info-tooltip text="Accounts for not all appliances running at once — 0.6 means 60% run at peak." label="Coincidence factor help" />
+                            </span>
                             <span class="font-display font-bold">{{ number_format($this->{$slider['field']}, 2) }}</span>
                         </label>
                         <input type="range" min="0.30" max="0.95" step="0.01" wire:model.live="{{ $slider['field'] }}" @disabled(!$canEdit) class="mt-1 w-full accent-power-800">

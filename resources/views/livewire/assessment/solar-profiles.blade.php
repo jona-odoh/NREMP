@@ -29,7 +29,10 @@
                     <x-slot:head>
                         <tr>
                             <th class="px-4 py-3">Name</th>
-                            <th class="px-4 py-3 text-right">PSH</th>
+                            <th class="px-4 py-3 text-right">
+                                PSH
+                                <x-info-tooltip text="Peak Sun Hours — average daily solar energy per kW in this State." label="PSH help" />
+                            </th>
                             <th class="px-4 py-3 text-right">Temp (C)</th>
                             <th class="px-4 py-3 text-right">Derating</th>
                             <th class="px-4 py-3">Default</th>

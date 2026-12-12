@@ -40,6 +40,9 @@ class ResolveTenant
             if (Auth::check()) {
                 /** @var User $user */
                 $user = Auth::user();
+                if (! $user->isSuperAdmin() && $tenant->isSuspended()) {
+                    return response()->view('errors.suspended', ['tenant' => $tenant], 403);
+                }
                 if (! $user->isSuperAdmin() && $user->tenant_id !== $tenant->id) {
                     abort(403, 'You do not have access to this tenant portal.');
                 }

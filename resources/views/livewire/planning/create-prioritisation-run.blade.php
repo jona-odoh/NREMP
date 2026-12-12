@@ -54,7 +54,10 @@
 
                 <div class="border-t border-border pt-4 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-display text-base font-semibold text-ink dark:text-white">Criteria Weights (Must Sum to 100%)</h3>
+                        <h3 class="font-display text-base font-semibold text-ink dark:text-white">
+                            Criteria Weights (Must Sum to 100%)
+                            <x-info-tooltip text="Must sum to 100 — higher weight = more influence on ranking." label="Weights help" />
+                        </h3>
                         <span class="font-display text-sm font-bold {{ $this->weightSum === 100 ? 'text-power-700' : 'text-danger' }}">
                             Total: {{ $this->weightSum }}%
                         </span>
@@ -85,7 +88,10 @@
                     <div class="rounded-card border border-sun-500/40 bg-sun-50 p-4 space-y-3 dark:bg-night-800">
                         <label class="flex items-center gap-3 text-sm font-medium text-ink dark:text-white">
                             <input type="checkbox" wire:model.live="equityModifierEnabled" class="rounded border-border text-power-800 focus:ring-power-600" />
-                            <span>Enable National Equity Modifier (boost lowest-electrification quartile States)</span>
+                            <span>
+                                Enable National Equity Modifier (boost lowest-electrification quartile States)
+                                <x-info-tooltip text="Adds +5 points to lowest-electrification States in national runs only." label="Equity modifier help" />
+                            </span>
                         </label>
                         @if($equityModifierEnabled)
                             <div>

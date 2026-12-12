@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\GeoBoundaryService;
 use App\Services\GeographyLookupService;
 use App\Services\GisService;
+use App\Services\PaymentService;
 use App\Services\SmsReportingService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,14 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Paystack Webhook (No Auth — HMAC SHA-512 Signature Verified)
+Route::post('/webhooks/paystack', function (Request $request, PaymentService $paymentService): JsonResponse {
+    $signature = (string) $request->header('x-paystack-signature', '');
+    $ok = $paymentService->handlePaystackWebhook($request->getContent(), $signature);
+
+    return response()->json(['received' => $ok], $ok ? 200 : 401);
+})->name('api.webhooks.paystack');
 
 // Public Cascading Geography API (Tenant-scoped, Cached)
 Route::prefix('geography')

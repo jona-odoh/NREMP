@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckSubscription;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             Route::middleware('web')
+                ->group(base_path('routes/super-admin.php'));
+            Route::middleware('web')
                 ->group(base_path('routes/tenant.php'));
         },
     )
@@ -22,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant.resolve' => ResolveTenant::class,
             'superadmin' => EnsureSuperAdmin::class,
+            'subscription.active' => CheckSubscription::class,
         ]);
 
         $middleware->web(append: [

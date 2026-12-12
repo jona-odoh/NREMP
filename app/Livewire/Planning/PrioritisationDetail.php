@@ -26,6 +26,8 @@ class PrioritisationDetail extends Component
 
     public PrioritisationRun $run;
 
+    public int $runId;
+
     public string $search = '';
 
     public string $lgaFilter = '';
@@ -36,13 +38,18 @@ class PrioritisationDetail extends Component
 
     public string $sortBy = 'rank';
 
-    public function mount(int $run): void
+    public function mount(PrioritisationRun|int|string $run): void
     {
         /** @var User $user */
         $user = Auth::user();
-        $this->run = PrioritisationRun::withoutGlobalScope(TenantScope::class)
-            ->with(['state', 'creator'])
-            ->findOrFail($run);
+        $resolved = $run instanceof PrioritisationRun
+            ? $run->load(['state', 'creator'])
+            : PrioritisationRun::withoutGlobalScope(TenantScope::class)
+                ->with(['state', 'creator'])
+                ->findOrFail((int) $run);
+
+        $this->run = $resolved;
+        $this->runId = $resolved->id;
 
         abort_unless(Gate::forUser($user)->allows('view', $this->run), 403);
     }
