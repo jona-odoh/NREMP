@@ -28,6 +28,7 @@ php artisan serve
 - **Kogi LGA Officers:** `officer.okene@kogi.remp.gov.ng`, `officer.idah@kogi.remp.gov.ng`, `officer.kabba-bunu@kogi.remp.gov.ng`
 - **Kogi Field Collectors:** `collector1@kogi.remp.gov.ng`, `collector2@kogi.remp.gov.ng`
 - **Kogi Energy Analyst:** `analyst@kogi.remp.gov.ng`
+- **Kogi Stakeholder Viewer (Read-only):** `stakeholder@kogi.remp.gov.ng`
 
 ## Tenancy & Onboarding
 - Supports both subdomain (`{slug}.remp.com.ng`) and path (`remp.com.ng/{slug}`) resolution.

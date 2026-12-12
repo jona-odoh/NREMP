@@ -147,6 +147,23 @@ class DemoPilotSeeder extends Seeder
             $analyst->assignRole(UserRole::EnergyAnalyst->value);
         }
 
+        // 5b. 1 Stakeholder Viewer (Read-only)
+        $stakeholder = User::withoutGlobalScope(TenantScope::class)->updateOrCreate(
+            ['email' => 'stakeholder@kogi.remp.gov.ng'],
+            [
+                'name' => 'Kogi Stakeholder Viewer',
+                'password' => Hash::make('password'),
+                'tenant_id' => $kogiTenant->id,
+                'state_id' => $kogiTenant->state_id,
+                'status' => UserStatus::Active,
+                'email_verified_at' => now(),
+            ],
+        );
+        setPermissionsTeamId($kogiTenant->id);
+        if (! $stakeholder->hasRole(UserRole::StakeholderViewer->value)) {
+            $stakeholder->assignRole(UserRole::StakeholderViewer->value);
+        }
+
         // 6. Demo Reports, Visits, Assessments, Recommendations, Cost Estimates, Prioritisation Run, Investment Plan
         $communities = Community::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $kogiTenant->id)
