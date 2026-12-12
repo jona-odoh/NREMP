@@ -28,6 +28,7 @@ use App\Livewire\Public\ReportForm;
 use App\Livewire\Public\TrackReport;
 use App\Livewire\Public\TrackResult;
 use App\Models\ReportExport;
+use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Scopes\TenantScope;
 use App\Services\DashboardService;
@@ -133,7 +134,14 @@ Route::get('/onboarding/verify-email/{id}/{hash}', function (int $id, string $ha
 
     return redirect()->route('onboarding.register', ['step' => 4]);
 })->middleware('signed')->name('onboarding.verify-email');
+Route::get('/pricing', function () {
+    return view('public.pricing', [
+        'plans' => SubscriptionPlan::query()->where('is_active', true)->orderBy('sort_order')->get(),
+    ]);
+})->name('pricing');
 Route::view('/terms', 'public.terms')->name('terms');
+Route::view('/privacy', 'public.privacy')->name('privacy');
+Route::view('/cookies', 'public.cookies')->name('cookies');
 Route::view('/api-docs', 'public.api-docs')->name('api-docs');
 
 // Customized Breeze (Blade + Livewire) Auth Routes

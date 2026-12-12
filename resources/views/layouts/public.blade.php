@@ -14,7 +14,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'REMP — National Rural Electrification Planning Platform' }}</title>
+    @php
+        $pageTitle = $title ?? 'REMP — National Rural Electrification Planning Platform';
+        $pageDescription = $description ?? 'National Rural Electrification Needs Assessment and Planning Platform covering Nigeria\'s 36 States + FCT, 774 LGAs, and 100,000+ rural communities.';
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,9 +47,10 @@
 
             <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
                 <a href="{{ route('home') }}" class="hover:text-sun-400 transition-colors">Overview</a>
+                <a href="{{ route('pricing') }}" class="hover:text-sun-400 transition-colors">Pricing</a>
                 <a href="{{ route('public.report') }}" class="hover:text-sun-400 transition-colors">Report Power Need</a>
                 <a href="{{ route('public.track') }}" class="hover:text-sun-400 transition-colors">Track Report</a>
-                <a href="{{ route('home') }}#portals" class="hover:text-sun-400 transition-colors">State Portals</a>
+                <a href="{{ route('api-docs') }}" class="hover:text-sun-400 transition-colors">API Docs</a>
             </nav>
 
             <div class="flex items-center gap-3">
@@ -77,8 +87,16 @@
 
     <footer class="border-t border-border dark:border-night-800 bg-card dark:bg-night-900">
         <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
-            <p>National Rural Electrification Needs Assessment and Planning Platform (REMP v2.0)</p>
-            <p>Federal Republic of Nigeria &middot; 36 States + FCT &middot; 774 LGAs</p>
+            <p>&copy; 2026 REMP &middot; Version v2.0 &middot; Federal Republic of Nigeria</p>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="{{ route('pricing') }}" class="hover:text-power-700 dark:hover:text-power-100">Pricing</a>
+                <a href="{{ route('terms') }}" class="hover:text-power-700 dark:hover:text-power-100">Terms</a>
+                <a href="{{ route('privacy') }}" class="hover:text-power-700 dark:hover:text-power-100">Privacy</a>
+                <a href="{{ route('cookies') }}" class="hover:text-power-700 dark:hover:text-power-100">Cookies</a>
+                <a href="{{ route('api-docs') }}" class="hover:text-power-700 dark:hover:text-power-100">API Docs</a>
+                <a href="{{ route('login') }}" class="hover:text-power-700 dark:hover:text-power-100">Login</a>
+                <a href="{{ route('onboarding.register') }}" class="hover:text-power-700 dark:hover:text-power-100">Register</a>
+            </div>
         </div>
     </footer>
 

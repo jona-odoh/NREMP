@@ -72,8 +72,18 @@ class TenantOnboarding extends Component
             $this->stateId = $user->state_id;
         }
 
-        $trial = SubscriptionPlan::query()->where('slug', 'free-trial')->first();
-        $this->subscriptionPlanId = $trial?->id;
+        $requestedPlan = (string) request()->query('plan', '');
+        $planSlug = $requestedPlan === 'trial' ? 'free-trial' : $requestedPlan;
+
+        $selected = $planSlug !== ''
+            ? SubscriptionPlan::query()->where('slug', $planSlug)->first()
+            : null;
+
+        if ($selected === null) {
+            $selected = SubscriptionPlan::query()->where('slug', 'free-trial')->first();
+        }
+
+        $this->subscriptionPlanId = $selected?->id;
     }
 
     public function updatedOrganisationName(OnboardingService $service): void

@@ -54,10 +54,19 @@ php vendor/phpstan/phpstan/phpstan analyse --memory-limit=512M
 - **Health Endpoint:** `GET /health` (unauthenticated JSON: `{status, db, cache, queue, version}`).
 - **Deployment Checklist UI:** `GET /admin/deployment-checklist` (Federal Super Admin only).
 
-## Production Deployment Checklist
+## Public & Launch URLs
+- **Landing:** `/`
+- **Pricing:** `/pricing` (Monthly/Yearly toggle, 4 plans, comparison table, FAQ)
+- **Self-Serve Onboarding:** `/register-tenant`
+- **Legal:** `/terms`, `/privacy`, `/cookies`
+- **Partner API Docs:** `/api-docs`
+- **Health Endpoint:** `GET /health` and `GET /api/v1/health`
+
+## Production Launch Checklist
 1. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://remp.com.ng`, `APP_TIMEZONE=Africa/Lagos`.
-2. Configure `DB_*`, `QUEUE_CONNECTION=database` (or Redis with Horizon), `SMS_WEBHOOK_TOKEN`.
-3. Run `php artisan storage:link && php artisan migrate --force && php artisan optimize`.
-4. Run `npm run build`.
-5. Configure cron for `php artisan schedule:run` (for `remp:backup` at 02:00 WAT) and Supervisor for `php artisan queue:work` / `php artisan horizon`.
-6. Verify `GET /health` returns HTTP 200 and review `/admin/deployment-checklist`.
+2. Configure `DB_*`, `MAIL_MAILER`, `MAIL_FROM_ADDRESS=hello@remp.com.ng`, `QUEUE_CONNECTION=database` (or Redis with Horizon), `SMS_WEBHOOK_TOKEN`.
+3. Configure live Paystack keys: `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET` (point webhook to `POST /api/webhooks/paystack`).
+4. Run `php artisan storage:link && php artisan migrate --force && php artisan optimize`.
+5. Run `npm run build`.
+6. Configure cron for `php artisan schedule:run` (`00:00` expire subscriptions, `02:00` backup, `08:00` expiring reminders) and Supervisor for `php artisan queue:work` / `php artisan horizon`.
+7. Verify `GET /health` returns HTTP 200 and review `/admin/deployment-checklist`.
