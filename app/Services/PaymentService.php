@@ -155,6 +155,10 @@ class PaymentService
             ])
             ->log('Paystack payment verified and subscription activated');
 
+        if ($subscription !== null) {
+            app(NotificationService::class)->notifyPaymentSuccess($payment, $subscription);
+        }
+
         return [
             'success' => true,
             'payment' => $payment->fresh(),

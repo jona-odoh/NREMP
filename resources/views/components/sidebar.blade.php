@@ -110,6 +110,10 @@
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Reports Hub</span>
                 </a>
+                <a href="{{ route('api-tokens.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('api-tokens.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Partner API Tokens</span>
+                </a>
             </div>
         @else
             <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">State Portal</p>

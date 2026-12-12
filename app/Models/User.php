@@ -23,6 +23,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $lga_id
  * @property array<int, int>|null $assigned_lga_ids
  * @property array<int, int>|null $assigned_ward_ids
+ * @property array<string, bool>|null $notification_preferences
  * @property string $name
  * @property string $email
  * @property string|null $phone
@@ -77,6 +78,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'assigned_lga_ids' => 'array',
             'assigned_ward_ids' => 'array',
+            'notification_preferences' => 'array',
             'status' => UserStatus::class,
         ];
     }
@@ -94,6 +96,16 @@ class User extends Authenticatable
     public function lga(): BelongsTo
     {
         return $this->belongsTo(Lga::class);
+    }
+
+    public function wantsEmailNotification(string $key): bool
+    {
+        $prefs = $this->notification_preferences ?? [];
+        if (! array_key_exists($key, $prefs)) {
+            return true;
+        }
+
+        return (bool) $prefs[$key];
     }
 
     public function isSuperAdmin(): bool

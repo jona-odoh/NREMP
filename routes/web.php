@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Livewire\Api\ApiTokenManager;
 use App\Livewire\Auth\Login;
 use App\Livewire\Billing\BillingPage;
 use App\Livewire\Dashboard\CollectorDashboard;
@@ -11,6 +12,8 @@ use App\Livewire\Dashboard\LgaDashboard;
 use App\Livewire\Dashboard\StateDashboard;
 use App\Livewire\Geography\GeographyExplorer;
 use App\Livewire\Gis\MapPage;
+use App\Livewire\Notifications\NotificationList;
+use App\Livewire\Onboarding\TenantOnboarding;
 use App\Livewire\Planning\CreateInvestmentPlan;
 use App\Livewire\Planning\CreatePrioritisationRun;
 use App\Livewire\Planning\InvestmentPlanDetail;
@@ -29,6 +32,7 @@ use App\Models\User;
 use App\Scopes\TenantScope;
 use App\Services\DashboardService;
 use App\Services\GeographyService;
+use App\Services\OnboardingService;
 use App\Services\PaymentService;
 use App\Services\PublicReportingService;
 use App\Services\TenantContext;
@@ -113,6 +117,25 @@ Route::get('/report/success/{tracking_code}', function (string $tracking_code) {
 Route::get('/track', TrackReport::class)->middleware('throttle:30,60')->name('public.track');
 Route::get('/track/{tracking_code}', TrackResult::class)->middleware('throttle:30,60')->name('public.track.show');
 
+// Self-Serve Tenant Onboarding, Terms & Public Partner API Docs (Step 10)
+Route::get('/register-tenant', TenantOnboarding::class)->name('onboarding.register');
+Route::get('/onboarding/success', function (Request $request) {
+    return view('onboarding.success', [
+        'tenantSlug' => $request->query('tenant'),
+    ]);
+})->name('onboarding.success');
+Route::get('/onboarding/verify-email/{id}/{hash}', function (int $id, string $hash, OnboardingService $onboardingService) {
+    $user = User::withoutGlobalScope(TenantScope::class)->findOrFail($id);
+    abort_unless(hash_equals(sha1($user->email), $hash), 403);
+
+    $onboardingService->verifyEmail($user);
+    Auth::login($user);
+
+    return redirect()->route('onboarding.register', ['step' => 4]);
+})->middleware('signed')->name('onboarding.verify-email');
+Route::view('/terms', 'public.terms')->name('terms');
+Route::view('/api-docs', 'public.api-docs')->name('api-docs');
+
 // Customized Breeze (Blade + Livewire) Auth Routes
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', Login::class)->name('login');
@@ -176,6 +199,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
     Route::get('/compare', ComparisonView::class)->name('compare');
     Route::get('/admin/deployment-checklist', DeploymentChecklist::class)->name('admin.deployment-checklist');
+    Route::get('/notifications', NotificationList::class)->name('notifications.index');
+    Route::get('/api-tokens', ApiTokenManager::class)->name('api-tokens.index');
 
     // Tenant Billing & Paystack Callback (Step 9)
     Route::get('/billing', BillingPage::class)->name('billing.index');

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\GeoBoundaryService;
 use App\Services\GeographyLookupService;
 use App\Services\GisService;
+use App\Services\PartnerApiService;
 use App\Services\PaymentService;
 use App\Services\SmsReportingService;
 use App\Services\TenantContext;
@@ -17,6 +18,106 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Partner API v1 — Health (No Auth)
+Route::get('/v1/health', static function (): JsonResponse {
+    return response()->json(['status' => 'ok', 'version' => 'v2.0']);
+})->name('api.v1.health');
+
+// Partner API v1 — Strictly Read-Only, Anonymised, Scoped, Rate-Limited 60/min (Step 10)
+Route::prefix('v1')
+    ->middleware(['auth:sanctum', 'throttle:60,1'])
+    ->group(function (): void {
+        Route::get('/communities', function (Request $request, PartnerApiService $api): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+            if (! $user->tokenCan('read:communities')) {
+                $api->logApiCall($request, $user, 403);
+
+                return response()->json(['message' => 'Missing required scope: read:communities'], 403);
+            }
+
+            $payload = $api->listCommunities($user, $request->query());
+            $api->logApiCall($request, $user, 200);
+
+            return response()->json($payload);
+        })->name('api.v1.communities.index');
+
+        Route::get('/communities/{id}', function (Request $request, int $id, PartnerApiService $api): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+            if (! $user->tokenCan('read:communities')) {
+                $api->logApiCall($request, $user, 403);
+
+                return response()->json(['message' => 'Missing required scope: read:communities'], 403);
+            }
+
+            $payload = $api->showCommunity($user, $id);
+            $api->logApiCall($request, $user, 200);
+
+            return response()->json(['data' => $payload]);
+        })->name('api.v1.communities.show');
+
+        Route::get('/assessments', function (Request $request, PartnerApiService $api): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+            if (! $user->tokenCan('read:assessments')) {
+                $api->logApiCall($request, $user, 403);
+
+                return response()->json(['message' => 'Missing required scope: read:assessments'], 403);
+            }
+
+            $payload = $api->listAssessments($user, $request->query());
+            $api->logApiCall($request, $user, 200);
+
+            return response()->json($payload);
+        })->name('api.v1.assessments.index');
+
+        Route::get('/recommendations', function (Request $request, PartnerApiService $api): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+            if (! $user->tokenCan('read:recommendations')) {
+                $api->logApiCall($request, $user, 403);
+
+                return response()->json(['message' => 'Missing required scope: read:recommendations'], 403);
+            }
+
+            $payload = $api->listRecommendations($user, $request->query());
+            $api->logApiCall($request, $user, 200);
+
+            return response()->json($payload);
+        })->name('api.v1.recommendations.index');
+
+        Route::get('/prioritisation', function (Request $request, PartnerApiService $api): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+            if (! $user->tokenCan('read:prioritisation')) {
+                $api->logApiCall($request, $user, 403);
+
+                return response()->json(['message' => 'Missing required scope: read:prioritisation'], 403);
+            }
+
+            $payload = $api->listPrioritisation($user, $request->query());
+            $api->logApiCall($request, $user, 200);
+
+            return response()->json($payload);
+        })->name('api.v1.prioritisation.index');
+
+        Route::get('/states', function (Request $request, PartnerApiService $api): JsonResponse {
+            /** @var User $user */
+            $user = $request->user();
+            if (! $user->tokenCan('read:reports-anonymised') && ! $user->tokenCan('read:communities')) {
+                $api->logApiCall($request, $user, 403);
+
+                return response()->json(['message' => 'Missing required scope: read:reports-anonymised'], 403);
+            }
+
+            $payload = $api->listStates();
+            $api->logApiCall($request, $user, 200);
+
+            return response()->json($payload);
+        })->name('api.v1.states.index');
+    });
 
 // Paystack Webhook (No Auth — HMAC SHA-512 Signature Verified)
 Route::post('/webhooks/paystack', function (Request $request, PaymentService $paymentService): JsonResponse {

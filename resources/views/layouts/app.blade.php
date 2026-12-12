@@ -76,6 +76,7 @@
                         Offline — drafts saved locally
                     </span>
                     @auth
+                        <livewire:notifications.notification-bell />
                         @if(auth()->user()->isSuperAdmin())
                             @php
                                 $allTenants = \App\Models\Tenant::query()->orderBy('name')->get(['id', 'name', 'slug']);

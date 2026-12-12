@@ -12,6 +12,7 @@ use App\Jobs\DispatchPublicReportConfirmation;
 use App\Models\PublicReport;
 use App\Models\State;
 use App\Scopes\TenantScope;
+use App\Services\NotificationService;
 use App\Services\PublicReportingService;
 use App\Services\TenantContext;
 use Illuminate\Support\Facades\DB;
@@ -138,6 +139,10 @@ class CreatePublicReport
             $report->reporter_phone,
             $report->tenant_id,
         );
+
+        if (! $isDuplicate) {
+            app(NotificationService::class)->notifyReportSubmitted($report);
+        }
 
         $message = $isDuplicate
             ? "A similar report was already submitted for this community in the last 24 hours. Your tracking code is {$original->tracking_code}."
