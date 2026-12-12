@@ -85,7 +85,7 @@ Route::post('/v1/sms/inbound', function (Request $request, SmsReportingService $
     $result = $smsService->parseSmsReport($validated['message'], $validated['from']);
 
     return response()->json($result, $result['success'] ? 201 : 422);
-})->name('api.v1.sms.inbound');
+})->middleware('throttle:100,60')->name('api.v1.sms.inbound');
 
 // Field Offline Drafts Sync API (Step 3 — Sanctum Auth + Tenant Scoped)
 Route::prefix('v1/field/drafts')

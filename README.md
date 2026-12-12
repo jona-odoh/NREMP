@@ -1,58 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# REMP v2.0 — National Rural Electrification Needs Assessment & Planning Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A national-scale, multi-tenant Laravel platform for assessing rural electrification needs, verifying community reports, mapping demand on GIS, sizing solar/grid solutions, estimating CAPEX, prioritising investments, and generating government & anonymised partner reports across Nigeria's **36 States + FCT, 774 LGAs, ~8,812 Wards, and 100,000+ communities**.
 
-## About Laravel
+## Technology Stack
+- **Backend:** Laravel 13, PHP 8.4, MySQL (SQLite in tests)
+- **Frontend:** Blade, Livewire v4, Alpine.js, Tailwind CSS v4 + Vite
+- **GIS & Charts:** Leaflet 1.9 + Leaflet.markercluster, Chart.js
+- **Multi-Tenancy & Auth:** Row-level tenancy (`BelongsToTenant` + `TenantScope`), Spatie Permission (Teams: `team_id = tenant_id`), Laravel Sanctum, Spatie Activity Log
+- **Reporting & Queues:** Dompdf (`barryvdh/laravel-dompdf`), Maatwebsite Excel, Laravel Queue + Horizon
+- **Quality & Testing:** Pest v4, Laravel Pint, Larastan (PHPStan Level 6)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Local Setup
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+php artisan migrate --seed
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Default Seeded Demo Accounts (Password: `password`)
+- **Federal Super Admin:** `admin@remp.gov.ng`
+- **Kogi State Admin:** `admin@kogi.remp.gov.ng`
+- **Kogi LGA Officers:** `officer.okene@kogi.remp.gov.ng`, `officer.idah@kogi.remp.gov.ng`, `officer.kabba-bunu@kogi.remp.gov.ng`
+- **Kogi Field Collectors:** `collector1@kogi.remp.gov.ng`, `collector2@kogi.remp.gov.ng`
+- **Kogi Energy Analyst:** `analyst@kogi.remp.gov.ng`
 
-## Contributing
+## Tenancy & Onboarding
+- Supports both subdomain (`{slug}.remp.com.ng`) and path (`remp.com.ng/{slug}`) resolution.
+- Federal Super Admins onboard new State tenants from `/platform/tenants/create`, which auto-seeds LGAs, Wards, default roles, appliance library copy, and invites the State Admin.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Roles (Spatie Permission Teams)
+- **Super Admin (Federal):** National scope, tenant onboarding, national prioritisation & reports, deployment checklist.
+- **State Admin:** Single State tenant — manages LGAs, users, parameters, templates, approvals, and state plans.
+- **LGA Officer:** Scoped strictly to `assigned_lga_ids` for report & visit verification.
+- **Field Collector:** Offline-capable field visits and bulk Excel import within assigned LGAs/Wards.
+- **Energy Analyst:** Assessments, recommendations, cost modelling, and prioritisation runs.
+- **Stakeholder Viewer:** Read-only access to published runs, plans, and dashboards.
 
-## Code of Conduct
+## Testing & Code Quality
+```bash
+php vendor/pestphp/pest/bin/pest
+php vendor/laravel/pint/builds/pint --test
+php vendor/phpstan/phpstan/phpstan analyse --memory-limit=512M
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Backups & Monitoring
+- **Backup Command:** `php artisan remp:backup` (writes compressed archive to `storage/backups/remp-backup-{date}.zip`, retains last 7 backups, logs to activity log). Scheduled daily at `02:00` `Africa/Lagos` in `routes/console.php`.
+- **Health Endpoint:** `GET /health` (unauthenticated JSON: `{status, db, cache, queue, version}`).
+- **Deployment Checklist UI:** `GET /admin/deployment-checklist` (Federal Super Admin only).
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Production Deployment Checklist
+1. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://remp.com.ng`, `APP_TIMEZONE=Africa/Lagos`.
+2. Configure `DB_*`, `QUEUE_CONNECTION=database` (or Redis with Horizon), `SMS_WEBHOOK_TOKEN`.
+3. Run `php artisan storage:link && php artisan migrate --force && php artisan optimize`.
+4. Run `npm run build`.
+5. Configure cron for `php artisan schedule:run` (for `remp:backup` at 02:00 WAT) and Supervisor for `php artisan queue:work` / `php artisan horizon`.
+6. Verify `GET /health` returns HTTP 200 and review `/admin/deployment-checklist`.

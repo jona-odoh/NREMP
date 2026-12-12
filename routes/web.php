@@ -1,6 +1,13 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Livewire\Auth\Login;
+use App\Livewire\Dashboard\CollectorDashboard;
+use App\Livewire\Dashboard\ComparisonView;
+use App\Livewire\Dashboard\DeploymentChecklist;
+use App\Livewire\Dashboard\FederalDashboard;
+use App\Livewire\Dashboard\LgaDashboard;
+use App\Livewire\Dashboard\StateDashboard;
 use App\Livewire\Geography\GeographyExplorer;
 use App\Livewire\Gis\MapPage;
 use App\Livewire\Planning\CreateInvestmentPlan;
@@ -19,15 +26,49 @@ use App\Livewire\Public\TrackResult;
 use App\Models\ReportExport;
 use App\Models\User;
 use App\Scopes\TenantScope;
+use App\Services\DashboardService;
 use App\Services\GeographyService;
 use App\Services\PublicReportingService;
 use App\Services\TenantContext;
 use App\Services\TenantService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+
+// Health Endpoint (No Auth — Monitoring)
+Route::get('/health', function (): JsonResponse {
+    $dbOk = false;
+    try {
+        DB::select('SELECT 1');
+        $dbOk = true;
+    } catch (Throwable) {
+        $dbOk = false;
+    }
+
+    $cacheOk = false;
+    try {
+        Cache::put('remp:health', 'ok', 10);
+        $cacheOk = Cache::get('remp:health') === 'ok';
+    } catch (Throwable) {
+        $cacheOk = false;
+    }
+
+    $queueOk = config('queue.default') !== '';
+    $healthy = $dbOk && $cacheOk && $queueOk;
+
+    return response()->json([
+        'status' => $healthy ? 'ok' : 'degraded',
+        'db' => $dbOk ? 'ok' : 'error',
+        'cache' => $cacheOk ? 'ok' : 'error',
+        'queue' => $queueOk ? 'ok' : 'error',
+        'version' => 'v2.0',
+    ], $healthy ? 200 : 503);
+})->name('health');
 
 // Public / Federal Landing (or Subdomain Tenant Landing if resolved)
 Route::get('/', function (
@@ -35,6 +76,7 @@ Route::get('/', function (
     GeographyService $geographyService,
     TenantService $tenantService,
     PublicReportingService $reportingService,
+    DashboardService $dashboardService,
 ) {
     $tenant = $tenantContext->get();
 
@@ -50,11 +92,12 @@ Route::get('/', function (
         'summary' => $geographyService->nationalSummary(),
         'tenants' => $tenantService->listTenants(),
         'reportStats' => $reportingService->publicStats(),
+        'landingStats' => $dashboardService->getPublicLandingStats(),
     ]);
 })->name('home');
 
-// Public Reporting & Tracking Routes (Guest, Tenant-Aware via ResolveTenant)
-Route::get('/report', ReportForm::class)->name('public.report');
+// Public Reporting & Tracking Routes (Guest, Tenant-Aware, Rate-Limited)
+Route::get('/report', ReportForm::class)->middleware('throttle:10,60')->name('public.report');
 Route::get('/report/success/{tracking_code}', function (string $tracking_code) {
     $code = strtoupper(trim($tracking_code));
 
@@ -65,8 +108,8 @@ Route::get('/report/success/{tracking_code}', function (string $tracking_code) {
     ]);
 })->name('public.report.success');
 
-Route::get('/track', TrackReport::class)->name('public.track');
-Route::get('/track/{tracking_code}', TrackResult::class)->name('public.track.show');
+Route::get('/track', TrackReport::class)->middleware('throttle:30,60')->name('public.track');
+Route::get('/track/{tracking_code}', TrackResult::class)->middleware('throttle:30,60')->name('public.track.show');
 
 // Customized Breeze (Blade + Livewire) Auth Routes
 Route::middleware('guest')->group(function (): void {
@@ -81,13 +124,29 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('home');
 })->middleware('auth')->name('logout');
 
-// Authenticated Redirect Dashboard
+// Smart Authenticated Role Dashboard Router
 Route::get('/dashboard', function () {
     /** @var User $user */
     $user = Auth::user();
 
     if ($user->isSuperAdmin()) {
-        return redirect()->route('platform.dashboard');
+        return redirect()->route('dashboard.federal');
+    }
+
+    if ($user->hasRoleInTenant(UserRole::FieldCollector)) {
+        return redirect()->route('dashboard.collector');
+    }
+
+    if ($user->hasRoleInTenant(UserRole::LgaOfficer)) {
+        $assigned = is_array($user->assigned_lga_ids) ? $user->assigned_lga_ids : [];
+        $firstLga = $user->lga_id ?? ($assigned[0] ?? null);
+        if ($firstLga !== null) {
+            return redirect()->route('dashboard.lga', ['lgaId' => (int) $firstLga]);
+        }
+    }
+
+    if ($user->state_id !== null) {
+        return redirect()->route('dashboard.state', ['stateId' => $user->state_id]);
     }
 
     if ($user->tenant) {
@@ -107,8 +166,15 @@ Route::prefix('platform')
         Route::get('/tenants/{tenant}', TenantDetail::class)->name('tenants.show');
     });
 
-// National Geography Explorer, GIS Map & Federal Planning (Authenticated)
+// National Geography Explorer, GIS Map, Dashboards & Federal Planning (Authenticated)
 Route::middleware('auth')->group(function (): void {
+    Route::get('/dashboard/federal', FederalDashboard::class)->name('dashboard.federal');
+    Route::get('/dashboard/state/{stateId}', StateDashboard::class)->name('dashboard.state');
+    Route::get('/dashboard/lga/{lgaId}', LgaDashboard::class)->name('dashboard.lga');
+    Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
+    Route::get('/compare', ComparisonView::class)->name('compare');
+    Route::get('/admin/deployment-checklist', DeploymentChecklist::class)->name('admin.deployment-checklist');
+
     Route::get('/geography', GeographyExplorer::class)->name('geography.index');
     Route::get('/map', MapPage::class)->name('map.index');
 

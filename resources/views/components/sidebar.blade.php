@@ -2,6 +2,8 @@
 
 @php
     $isFederal = $currentTenant === null;
+    $pendingCounts = app(\App\Services\DashboardService::class)->getSidebarPendingCounts($currentTenant?->id);
+    $pendingReportsBadge = $pendingCounts['pending_reports'] ?? 0;
 @endphp
 
 <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
@@ -33,7 +35,15 @@
     <!-- Navigation -->
     <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5 text-sm">
         @if($isFederal)
-            <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Federal Administration</p>
+            <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Overview</p>
+            <a href="{{ route('dashboard.federal') }}"
+               class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('dashboard.federal') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                <span>Federal Dashboard</span>
+            </a>
+            <a href="{{ route('compare') }}"
+               class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('compare') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                <span>State Comparison</span>
+            </a>
             <a href="{{ route('platform.dashboard') }}"
                class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('platform.dashboard') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                 <span>Tenants Overview</span>
@@ -42,6 +52,10 @@
                 <a href="{{ route('platform.tenants.create') }}"
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('platform.tenants.create') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Onboard State Tenant</span>
+                </a>
+                <a href="{{ route('admin.deployment-checklist') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('admin.deployment-checklist') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Deployment Checklist</span>
                 </a>
             @endif
             <a href="{{ route('geography.index') }}"
@@ -86,8 +100,11 @@
             <div class="mt-5 border-t border-night-800 pt-4">
                 <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">Field &amp; Verification</p>
                 <a href="{{ route('tenant.path.field.queue', ['tenantSlug' => $currentTenant->slug]) }}"
-                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.queue', 'tenant.*.field.reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                   class="flex items-center justify-between gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.queue', 'tenant.*.field.reports.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Verification Queue</span>
+                    @if($pendingReportsBadge > 0)
+                        <span class="rounded-full bg-sun-500 px-2 py-0.5 font-display text-[11px] font-bold text-night-900">{{ $pendingReportsBadge }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('tenant.path.field.visits', ['tenantSlug' => $currentTenant->slug]) }}"
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.field.visits*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">

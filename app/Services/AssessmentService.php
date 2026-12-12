@@ -577,6 +577,7 @@ class AssessmentService
             ->log($asDraft ? 'Energy assessment draft created' : 'Energy assessment calculated');
 
         app(GisService::class)->clearCacheForTenant($assessment->tenant_id);
+        app(DashboardService::class)->clearDashboardCache($assessment->tenant_id, $assessment->state_id);
 
         return $assessment->load('institutions');
     }

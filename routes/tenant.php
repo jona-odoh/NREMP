@@ -6,6 +6,10 @@ use App\Livewire\Assessment\AssessmentForm;
 use App\Livewire\Assessment\AssessmentList;
 use App\Livewire\Assessment\AssessmentParameters;
 use App\Livewire\Assessment\SolarProfiles;
+use App\Livewire\Dashboard\CollectorDashboard;
+use App\Livewire\Dashboard\ComparisonView;
+use App\Livewire\Dashboard\LgaDashboard;
+use App\Livewire\Dashboard\StateDashboard;
 use App\Livewire\Field\BulkImport;
 use App\Livewire\Field\FieldVisitForm;
 use App\Livewire\Field\MyVisits;
@@ -83,12 +87,18 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
             Route::get('/plans/create', CreateInvestmentPlan::class)->name('plans.create');
             Route::get('/plans/{plan}', InvestmentPlanDetail::class)->name('plans.show');
             Route::get('/reports', ReportsHub::class)->name('reports.index');
+
+            // Role Dashboards & Comparison (Step 8)
+            Route::get('/dashboard/state/{stateId}', StateDashboard::class)->name('dashboard.state');
+            Route::get('/dashboard/lga/{lgaId}', LgaDashboard::class)->name('dashboard.lga');
+            Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
+            Route::get('/compare', ComparisonView::class)->name('compare');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -161,5 +171,11 @@ Route::prefix('{tenantSlug}')
             Route::get('/plans/create', CreateInvestmentPlan::class)->name('plans.create');
             Route::get('/plans/{plan}', InvestmentPlanDetail::class)->name('plans.show');
             Route::get('/reports', ReportsHub::class)->name('reports.index');
+
+            // Role Dashboards & Comparison (Step 8)
+            Route::get('/dashboard/state/{stateId}', StateDashboard::class)->name('dashboard.state');
+            Route::get('/dashboard/lga/{lgaId}', LgaDashboard::class)->name('dashboard.lga');
+            Route::get('/dashboard/collector', CollectorDashboard::class)->name('dashboard.collector');
+            Route::get('/compare', ComparisonView::class)->name('compare');
         });
     });

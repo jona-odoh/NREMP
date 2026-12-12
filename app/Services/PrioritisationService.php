@@ -314,6 +314,8 @@ class PrioritisationService
             ])
             ->log('Prioritisation run executed');
 
+        app(DashboardService::class)->clearDashboardCache($run->tenant_id, $run->state_id);
+
         return $run->load('entries');
     }
 

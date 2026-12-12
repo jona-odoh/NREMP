@@ -298,6 +298,8 @@ class RecommendationService
             ])
             ->log('Recommendation and cost estimate generated');
 
+        app(DashboardService::class)->clearDashboardCache($assessment->tenant_id, $assessment->state_id);
+
         return $result;
     }
 

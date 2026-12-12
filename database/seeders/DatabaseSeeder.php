@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             WardSeeder::class,
             TenantSeeder::class,
             CommunitySeeder::class,
+            DemoPilotSeeder::class,
         ]);
     }
 }

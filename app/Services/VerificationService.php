@@ -129,6 +129,8 @@ class VerificationService
             ])
             ->log('Public report assigned');
 
+        app(DashboardService::class)->clearDashboardCache($report->tenant_id, $report->state_id);
+
         DispatchVerificationNotification::dispatch(
             PublicReport::class,
             $report->id,
@@ -194,6 +196,8 @@ class VerificationService
                 'to_status' => ReportStatus::Verified->value,
             ])
             ->log('Public report verified');
+
+        app(DashboardService::class)->clearDashboardCache($report->tenant_id, $report->state_id);
 
         DispatchVerificationNotification::dispatch(
             PublicReport::class,
@@ -262,6 +266,8 @@ class VerificationService
                 'to_status' => ReportStatus::Rejected->value,
             ])
             ->log('Public report rejected');
+
+        app(DashboardService::class)->clearDashboardCache($report->tenant_id, $report->state_id);
 
         DispatchVerificationNotification::dispatch(
             PublicReport::class,
@@ -379,6 +385,8 @@ class VerificationService
                 'action' => VerificationAction::RequestedChanges->value,
             ])
             ->log('Changes requested on public report');
+
+        app(DashboardService::class)->clearDashboardCache($report->tenant_id, $report->state_id);
 
         DispatchVerificationNotification::dispatch(
             PublicReport::class,
