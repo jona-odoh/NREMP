@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             TenantSeeder::class,
             CommunitySeeder::class,
             DemoPilotSeeder::class,
+            BlogSeeder::class,
         ]);
     }
 }

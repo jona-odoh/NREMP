@@ -7,6 +7,8 @@ use App\Livewire\Assessment\AssessmentList;
 use App\Livewire\Assessment\AssessmentParameters;
 use App\Livewire\Assessment\SolarProfiles;
 use App\Livewire\Billing\BillingPage;
+use App\Livewire\Blog\BlogForm;
+use App\Livewire\Blog\BlogManager;
 use App\Livewire\Dashboard\CollectorDashboard;
 use App\Livewire\Dashboard\ComparisonView;
 use App\Livewire\Dashboard\LgaDashboard;
@@ -97,12 +99,17 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
 
             // Tenant Subscription & Billing (Step 9 — exempt from paywall redirect)
             Route::get('/billing', BillingPage::class)->name('billing');
+
+            // Tenant Blog CMS (Step 14)
+            Route::get('/blog', BlogManager::class)->name('blog.index');
+            Route::get('/blog/create', BlogForm::class)->name('blog.create');
+            Route::get('/blog/{post}/edit', BlogForm::class)->name('blog.edit');
         });
     });
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|register-tenant|onboarding|how-it-works|features|contact|pricing|terms|privacy|cookies|refund-policy|api-docs|notifications|api-tokens|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|register-tenant|onboarding|how-it-works|features|blog|sitemap\.xml|contact|pricing|terms|privacy|cookies|refund-policy|api-docs|notifications|api-tokens|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
@@ -184,5 +191,10 @@ Route::prefix('{tenantSlug}')
 
             // Tenant Subscription & Billing (Step 9 — exempt from paywall redirect)
             Route::get('/billing', BillingPage::class)->name('billing');
+
+            // Tenant Blog CMS (Step 14)
+            Route::get('/blog', BlogManager::class)->name('blog.index');
+            Route::get('/blog/create', BlogForm::class)->name('blog.create');
+            Route::get('/blog/{post}/edit', BlogForm::class)->name('blog.edit');
         });
     });

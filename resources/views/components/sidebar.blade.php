@@ -4,6 +4,7 @@
     $isFederal = $currentTenant === null;
     $pendingCounts = app(\App\Services\DashboardService::class)->getSidebarPendingCounts($currentTenant?->id);
     $pendingReportsBadge = $pendingCounts['pending_reports'] ?? 0;
+    $blogDraftsBadge = app(\App\Services\BlogService::class)->getDraftCount($currentTenant?->id);
 @endphp
 
 <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
@@ -60,6 +61,17 @@
                 <a href="{{ route('super-admin.payments.index') }}"
                    class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.payments.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                     <span>Payments</span>
+                </a>
+                <a href="{{ route('super-admin.deletion-requests.index') }}"
+                   class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.deletion-requests.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Deletion Requests</span>
+                </a>
+                <a href="{{ route('super-admin.blog.index') }}"
+                   class="flex items-center justify-between gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.blog.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Blog</span>
+                    @if($blogDraftsBadge > 0)
+                        <span class="rounded-full bg-sun-500 px-2 py-0.5 text-[11px] font-bold text-night-900">{{ $blogDraftsBadge }}</span>
+                    @endif
                 </a>
                 <div class="my-3 border-t border-night-800"></div>
             @endif
@@ -199,6 +211,15 @@
                     <a href="{{ route('tenant.path.billing', ['tenantSlug' => $currentTenant->slug]) }}"
                        class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.billing') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
                         <span>Billing &amp; Plan</span>
+                    </a>
+                @endif
+                @if(auth()->user()?->isSuperAdmin() || auth()->user()?->hasRoleInTenant(\App\Enums\UserRole::StateAdmin))
+                    <a href="{{ route('tenant.path.blog.index', ['tenantSlug' => $currentTenant->slug]) }}"
+                       class="flex items-center justify-between gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.blog.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                        <span>Blog</span>
+                        @if($blogDraftsBadge > 0)
+                            <span class="rounded-full bg-sun-500 px-2 py-0.5 text-[11px] font-bold text-night-900">{{ $blogDraftsBadge }}</span>
+                        @endif
                     </a>
                 @endif
             </div>

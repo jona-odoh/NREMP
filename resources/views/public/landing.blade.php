@@ -37,12 +37,9 @@
                 <div class="flex flex-wrap items-center gap-4 pt-1">
                     <a
                         href="{{ route('onboarding.register') }}"
-                        class="inline-flex items-center gap-2 rounded-button bg-power-800 px-5 py-3 text-base font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600"
+                        class="inline-flex items-center rounded-button bg-power-800 px-5 py-3 text-base font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600"
                     >
-                        <span>Start Free Trial</span>
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
+                        Start Free Trial
                     </a>
                     <a
                         href="{{ route('pricing') }}"
@@ -305,6 +302,43 @@
             </div>
         </div>
     </section>
+
+    <!-- Latest News (Only shown if published posts exist — plain list, not cards) -->
+    @if(!empty($latestPosts))
+        <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div class="space-y-2">
+                        <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Latest News</h2>
+                        <p class="text-base text-muted">Updates, field lessons, and methodology notes from REMP.</p>
+                    </div>
+                    <a
+                        href="{{ route('blog.index') }}"
+                        class="inline-flex items-center gap-2 text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100"
+                    >
+                        <span>View all news</span>
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                </div>
+
+                <ul class="divide-y divide-border border-t border-b border-border dark:divide-night-800 dark:border-night-800">
+                    @foreach($latestPosts as $newsItem)
+                        <li class="py-5">
+                            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+                                <a href="{{ route('blog.show', ['slug' => $newsItem['slug']]) }}" class="font-display text-lg font-bold text-night-900 transition hover:text-power-800 dark:text-white dark:hover:text-power-100">
+                                    {{ $newsItem['title'] }}
+                                </a>
+                                <span class="text-xs text-muted shrink-0">{{ $newsItem['published_at'] }}</span>
+                            </div>
+                            <p class="mt-1 text-sm text-muted">{{ $newsItem['excerpt'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
 
     <!-- Solid CTA Banner (Once-only subtle reveal) -->
     <section

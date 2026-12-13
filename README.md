@@ -83,3 +83,11 @@ php vendor/phpstan/phpstan/phpstan analyse --memory-limit=512M
   - Accessible Alpine cookie consent banner (`<x-cookie-banner />`) on public pages.
   - Explicit consent checkboxes on `/report`, `/register-tenant`, `/contact`, and `/billing`, storing `consent_at` timestamps on `public_reports` and `users`.
   - User-initiated data deletion requests (`deletion_requests` table) reviewed by Super Admin at `/super-admin/deletion-requests` and executed via `DeletionService::approveAndAnonymise()`.
+
+
+## Blog / News CMS & Share Icons (Step 14)
+
+- **Multi-Tenant Blog CMS**: Managed at `/super-admin/blog` (Super Admin — global + all tenants) and `/{tenantSlug}/blog` (State/Federal Admins — own tenant only). Enforced via `BlogPostPolicy` (LGA Officers, Field Collectors, and Stakeholder Viewers receive `403`).
+- **Markdown Editor & Scheduling**: Plain Markdown editor with Alpine Write/Preview toggle (powered by Laravel's built-in `Str::markdown()`), automatic reading time calculation, collision-safe slugs (`-2`, `-3`), required alt text for featured images, cached view counting (`BlogService::incrementViews()` + hourly sync), and scheduled publishing via `routes/console.php`.
+- **Public Blog, RSS & Sitemap**: `/blog`, `/blog/{slug}`, `/blog/category/{slug}`, `/blog/tag/{slug}`, `/blog/search?q=`, `/blog/feed.xml`, and `/sitemap.xml`.
+- **Privacy-Respecting Share Buttons**: `<x-share-buttons />` provides 6 monochrome REMP-themed share links (X, LinkedIn, Facebook, WhatsApp, Email, Copy Link) with `rel="noopener"`, `aria-label`, zero fake share counts, and zero UTM tracking parameters.

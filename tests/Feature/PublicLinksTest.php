@@ -9,6 +9,7 @@ test('all public pages return 200 and contain zero dead placeholder href="#" lin
         '/',
         '/how-it-works',
         '/features',
+        '/blog',
         '/pricing',
         '/api-docs',
         '/contact',

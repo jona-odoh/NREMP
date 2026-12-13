@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\Blog\BlogForm;
+use App\Livewire\Blog\BlogManager;
 use App\Livewire\SuperAdmin\DeletionRequestList;
 use App\Livewire\SuperAdmin\PaymentList;
 use App\Livewire\SuperAdmin\PlanForm;
@@ -26,4 +28,7 @@ Route::prefix('super-admin')
         Route::get('/plans/{plan}/edit', PlanForm::class)->name('plans.edit');
         Route::get('/payments', PaymentList::class)->name('payments.index');
         Route::get('/deletion-requests', DeletionRequestList::class)->name('deletion-requests.index');
+        Route::get('/blog', BlogManager::class)->name('blog.index');
+        Route::get('/blog/create', BlogForm::class)->name('blog.create');
+        Route::get('/blog/{post}/edit', BlogForm::class)->name('blog.edit');
     });

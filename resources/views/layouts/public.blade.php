@@ -1,6 +1,8 @@
 @props([
     'title' => config('app.name', 'REMP') . ' — National Rural Electrification Platform',
     'description' => 'National Rural Electrification Needs Assessment and Planning Platform for Nigeria.',
+    'ogImage' => null,
+    'showRssLink' => false,
 ])
 <!DOCTYPE html>
 <html lang="en" x-data="{ dark: localStorage.getItem('remp_theme') === 'dark' }" :class="{ 'dark': dark }" x-init="$watch('dark', val => localStorage.setItem('remp_theme', val ? 'dark' : 'light'))">
@@ -9,6 +11,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $description }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ $description }}">
+    @if($ogImage)
+        <meta property="og:image" content="{{ $ogImage }}">
+    @endif
+    @if($showRssLink)
+        <link rel="alternate" type="application/rss+xml" title="REMP News and Insights RSS" href="{{ route('blog.feed') }}">
+    @endif
     <title>{{ $title }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,12 +36,13 @@
 
     @php
         $navLinks = [
-            ['label' => 'Home', 'route' => 'home', 'href' => route('home')],
-            ['label' => 'How It Works', 'route' => 'how-it-works', 'href' => route('how-it-works')],
-            ['label' => 'Features', 'route' => 'features', 'href' => route('features')],
-            ['label' => 'Pricing', 'route' => 'pricing', 'href' => route('pricing')],
-            ['label' => 'API Docs', 'route' => 'api-docs', 'href' => route('api-docs')],
-            ['label' => 'Contact', 'route' => 'contact', 'href' => route('contact')],
+            ['label' => 'Home', 'route' => 'home', 'href' => route('home'), 'match' => request()->routeIs('home')],
+            ['label' => 'How It Works', 'route' => 'how-it-works', 'href' => route('how-it-works'), 'match' => request()->routeIs('how-it-works')],
+            ['label' => 'Features', 'route' => 'features', 'href' => route('features'), 'match' => request()->routeIs('features')],
+            ['label' => 'Blog', 'route' => 'blog.index', 'href' => route('blog.index'), 'match' => request()->is('blog*')],
+            ['label' => 'Pricing', 'route' => 'pricing', 'href' => route('pricing'), 'match' => request()->routeIs('pricing')],
+            ['label' => 'API Docs', 'route' => 'api-docs', 'href' => route('api-docs'), 'match' => request()->routeIs('api-docs')],
+            ['label' => 'Contact', 'route' => 'contact', 'href' => route('contact'), 'match' => request()->routeIs('contact')],
         ];
     @endphp
 
@@ -49,7 +60,7 @@
 
             <nav aria-label="Primary navigation" class="hidden items-center gap-7 lg:flex">
                 @foreach($navLinks as $link)
-                    @php $active = request()->routeIs($link['route']); @endphp
+                    @php $active = $link['match']; @endphp
                     <a
                         href="{{ $link['href'] }}"
                         @if($active) aria-current="page" @endif
@@ -120,7 +131,7 @@
         >
             <div class="flex flex-col space-y-2">
                 @foreach($navLinks as $link)
-                    @php $active = request()->routeIs($link['route']); @endphp
+                    @php $active = $link['match']; @endphp
                     <a
                         href="{{ $link['href'] }}"
                         @if($active) aria-current="page" @endif
@@ -162,6 +173,8 @@
                     <a href="{{ route('home') }}" class="hover:text-power-800 transition">Home</a>
                     <a href="{{ route('how-it-works') }}" class="hover:text-power-800 transition">How It Works</a>
                     <a href="{{ route('features') }}" class="hover:text-power-800 transition">Features</a>
+                    <a href="{{ route('blog.index') }}" class="hover:text-power-800 transition">Blog</a>
+                    <a href="{{ route('blog.feed') }}" class="hover:text-power-800 transition">RSS</a>
                     <a href="{{ route('pricing') }}" class="hover:text-power-800 transition">Pricing</a>
                     <a href="{{ route('api-docs') }}" class="hover:text-power-800 transition">API Docs</a>
                     <a href="{{ route('contact') }}" class="hover:text-power-800 transition">Contact</a>

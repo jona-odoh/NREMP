@@ -6,11 +6,12 @@ use Illuminate\Support\Facades\File;
 uses(RefreshDatabase::class);
 
 test('public pages contain no text-sun-500 contrast violations, no fake testimonials, no unsupported claims, and no fake phone numbers', function () {
-    $pages = ['/', '/how-it-works', '/features', '/pricing', '/contact', '/terms', '/privacy', '/cookies', '/refund-policy'];
+    $pages = ['/', '/how-it-works', '/features', '/blog', '/pricing', '/contact', '/terms', '/privacy', '/cookies', '/refund-policy'];
 
     foreach ($pages as $uri) {
         $html = (string) $this->get($uri)->assertOk()->getContent();
 
+        expect($html)->not->toContain('Skilline');
         expect($html)->not->toContain('text-sun-500');
         expect($html)->not->toContain('5 stars');
         expect($html)->not->toContain('★★★★★');

@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\PublicBlogController;
 use App\Livewire\Api\ApiTokenManager;
 use App\Livewire\Auth\Login;
 use App\Livewire\Billing\BillingPage;
+use App\Livewire\Blog\BlogForm;
+use App\Livewire\Blog\BlogManager;
 use App\Livewire\Dashboard\CollectorDashboard;
 use App\Livewire\Dashboard\ComparisonView;
 use App\Livewire\Dashboard\DeploymentChecklist;
@@ -33,6 +36,7 @@ use App\Models\State;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Scopes\TenantScope;
+use App\Services\BlogService;
 use App\Services\DashboardService;
 use App\Services\GeographyService;
 use App\Services\OnboardingService;
@@ -87,6 +91,7 @@ Route::get('/', function (
     TenantService $tenantService,
     PublicReportingService $reportingService,
     DashboardService $dashboardService,
+    BlogService $blogService,
 ) {
     $tenant = $tenantContext->get();
 
@@ -118,6 +123,7 @@ Route::get('/', function (
     return view('public.landing', [
         'landingStats' => $dashboardService->getPublicLandingStats(),
         'plans' => $plans,
+        'latestPosts' => $blogService->getLatestPublishedForLanding(3),
     ]);
 })->name('home');
 
@@ -198,6 +204,20 @@ Route::view('/privacy', 'public.privacy')->name('privacy');
 Route::view('/cookies', 'public.cookies')->name('cookies');
 Route::view('/refund-policy', 'public.refund-policy')->name('refund-policy');
 Route::view('/api-docs', 'public.api-docs')->name('api-docs');
+
+// Public Blog, RSS & Sitemap (Step 14)
+Route::get('/sitemap.xml', [PublicBlogController::class, 'sitemap'])->name('sitemap');
+Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/feed.xml', [PublicBlogController::class, 'feed'])->name('blog.feed');
+Route::get('/blog/search', [PublicBlogController::class, 'search'])->name('blog.search');
+Route::get('/blog/category/{slug}', [PublicBlogController::class, 'category'])->name('blog.category');
+Route::get('/blog/tag/{slug}', [PublicBlogController::class, 'tag'])->name('blog.tag');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/blog/manage', BlogManager::class)->name('blog.manage.index');
+    Route::get('/blog/create', BlogForm::class)->name('blog.manage.create');
+    Route::get('/blog/{post}/edit', BlogForm::class)->name('blog.manage.edit');
+});
+Route::get('/blog/{slug}', [PublicBlogController::class, 'show'])->name('blog.show');
 
 // Customized Breeze (Blade + Livewire) Auth Routes
 Route::middleware('guest')->group(function (): void {

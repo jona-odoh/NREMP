@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\BlogService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -21,4 +22,13 @@ Schedule::command('remp:notify-expiring-subscriptions')
 Schedule::command('remp:expire-subscriptions')
     ->dailyAt('00:00')
     ->timezone('Africa/Lagos')
+    ->withoutOverlapping();
+
+Schedule::call(static function (): void {
+    $blogService = app(BlogService::class);
+    $blogService->publishScheduledPosts();
+    $blogService->syncCachedViews();
+})
+    ->hourly()
+    ->name('remp:blog-maintenance')
     ->withoutOverlapping();
