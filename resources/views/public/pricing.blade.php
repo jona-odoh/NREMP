@@ -85,36 +85,35 @@
     description="Transparent government-ready pricing for Nigeria's rural electrification planning platform. Start with a 14-day free trial."
 >
     <div x-data="{ billing: 'monthly' }">
-        <!-- 1. Hero -->
-        <section class="relative overflow-hidden bg-night-900 text-white">
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-night-950 via-night-900 to-sun-600/20"></div>
-            <div class="relative mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-20">
-                <x-badge variant="sun" class="mb-4">Pricing</x-badge>
-                <h1 class="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+        <!-- 1. Hero (Clean White Background) -->
+        <section class="bg-white py-16 sm:py-20 lg:py-24 dark:bg-night-950">
+            <div class="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+                <span class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">Pricing</span>
+                <h1 class="mt-4 font-display text-4xl font-bold tracking-tight text-night-900 dark:text-white sm:text-5xl">
                     One system. Every State. Priced for government.
                 </h1>
-                <p class="mx-auto mt-4 max-w-2xl text-base text-white/80 sm:text-lg">
+                <p class="mx-auto mt-4 max-w-2xl text-base text-muted sm:text-lg">
                     Start with a 14-day free trial. No card required. Upgrade when you're ready to fund projects.
                 </p>
                 <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-                    <x-button variant="accent" size="lg" :href="route('onboarding.register', ['plan' => 'trial'])">Start Free Trial</x-button>
+                    <x-button variant="primary" size="lg" :href="route('onboarding.register', ['plan' => 'trial'])">Start Free Trial</x-button>
                     <x-button variant="secondary" size="lg" :href="'mailto:' . $contactEmail">Talk to us</x-button>
                 </div>
 
                 <!-- 2. Billing Toggle -->
-                <div class="mt-10 inline-flex items-center gap-2 rounded-card border border-night-700 bg-night-800/80 p-1.5 text-xs font-semibold">
+                <div class="mt-10 inline-flex items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 text-xs font-semibold dark:border-night-700 dark:bg-night-800">
                     <button type="button"
                             @click="billing = 'monthly'"
-                            :class="billing === 'monthly' ? 'bg-sun-500 text-night-900' : 'text-white/80 hover:text-white'"
+                            :class="billing === 'monthly' ? 'bg-power-800 text-white' : 'text-night-900/75 hover:text-power-800 dark:text-white/80'"
                             class="rounded-button px-4 py-2 transition-colors">
                         Monthly
                     </button>
                     <button type="button"
                             @click="billing = 'yearly'"
-                            :class="billing === 'yearly' ? 'bg-sun-500 text-night-900' : 'text-white/80 hover:text-white'"
+                            :class="billing === 'yearly' ? 'bg-power-800 text-white' : 'text-night-900/75 hover:text-power-800 dark:text-white/80'"
                             class="inline-flex items-center gap-2 rounded-button px-4 py-2 transition-colors">
                         <span>Yearly</span>
-                        <span class="rounded bg-power-800 px-1.5 py-0.5 text-[10px] text-white">Save 10%</span>
+                        <span class="rounded bg-sun-500 px-1.5 py-0.5 text-[10px] font-bold text-night-900">Save 10%</span>
                     </button>
                 </div>
             </div>
@@ -179,44 +178,10 @@
             </div>
         </section>
 
-        <!-- 4. Feature Comparison Table -->
+        <!-- 4. Feature Comparison Table (Shared Component) -->
         <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
             <x-page-header title="Compare All Features" subtitle="Side-by-side breakdown across every REMP subscription tier." />
-            <x-card class="overflow-hidden p-0">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-border text-sm">
-                        <thead class="bg-power-50 text-left text-xs font-semibold uppercase tracking-wider text-power-800 dark:bg-night-800 dark:text-power-100">
-                            <tr>
-                                <th class="sticky left-0 bg-power-50 px-4 py-3 dark:bg-night-800">Feature</th>
-                                <th class="px-4 py-3 text-center">Free Trial</th>
-                                <th class="px-4 py-3 text-center">State Basic</th>
-                                <th class="px-4 py-3 text-center">State Pro</th>
-                                <th class="px-4 py-3 text-center">Federal Enterprise</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-border bg-card dark:bg-night-900">
-                            @foreach($comparisonRows as $row)
-                                <tr>
-                                    <td class="sticky left-0 bg-card px-4 py-3 font-medium text-ink dark:bg-night-900 dark:text-white">{{ $row[0] }}</td>
-                                    @foreach(array_slice($row, 1) as $cell)
-                                        <td class="px-4 py-3 text-center text-xs">
-                                            @if($cell === 'Yes')
-                                                <svg class="mx-auto h-4 w-4 text-power-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                                </svg>
-                                            @elseif($cell === 'No')
-                                                <span class="text-muted">&mdash;</span>
-                                            @else
-                                                <span class="font-display font-semibold text-ink dark:text-white">{{ $cell }}</span>
-                                            @endif
-                                        </td>
-                                    @endforeach
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-card>
+            <x-plan-comparison />
         </section>
 
         <!-- 5. FAQ Accordion -->
@@ -241,7 +206,7 @@
 
         <!-- 6. CTA Banner -->
         <section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-            <div class="rounded-card bg-night-900 px-6 py-12 text-center text-white sm:px-12">
+            <div class="rounded-3xl bg-night-900 px-6 py-12 text-center text-white sm:px-12">
                 <h2 class="font-display text-2xl font-bold sm:text-3xl">Ready to see your State's energy needs?</h2>
                 <p class="mx-auto mt-2 max-w-xl text-sm text-white/80">Launch an isolated State workspace in minutes or sign in to explore the Kogi pilot demo.</p>
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-4">

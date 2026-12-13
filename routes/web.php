@@ -27,7 +27,9 @@ use App\Livewire\Platform\TenantDetail;
 use App\Livewire\Public\ReportForm;
 use App\Livewire\Public\TrackReport;
 use App\Livewire\Public\TrackResult;
+use App\Mail\ContactFormSubmitted;
 use App\Models\ReportExport;
+use App\Models\State;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Scopes\TenantScope;
@@ -44,6 +46,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -149,6 +152,39 @@ Route::get('/onboarding/verify-email/{id}/{hash}', function (int $id, string $ha
 
     return redirect()->route('onboarding.register', ['step' => 4]);
 })->middleware('signed')->name('onboarding.verify-email');
+Route::view('/how-it-works', 'public.how-it-works')->name('how-it-works');
+Route::view('/features', 'public.features')->name('features');
+Route::get('/contact', function () {
+    return view('public.contact', [
+        'states' => State::query()->orderBy('name')->get(['id', 'name']),
+    ]);
+})->name('contact');
+Route::post('/contact', function (Request $request) {
+    // Honeypot check: silently succeed if bot filled hidden field
+    if ($request->filled('website')) {
+        return redirect()->route('contact')->with('contact_success', 'Thank you. Your message has been received.');
+    }
+
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'min:2', 'max:150'],
+        'email' => ['required', 'email', 'max:160'],
+        'organisation' => ['required', 'string', 'min:2', 'max:180'],
+        'state' => ['nullable', 'string', 'max:80'],
+        'message' => ['required', 'string', 'min:10', 'max:3000'],
+    ]);
+
+    $recipient = (string) config('mail.from.address', 'hello@remp.com.ng');
+    Mail::to($recipient)->queue(new ContactFormSubmitted(
+        $validated['name'],
+        $validated['email'],
+        $validated['organisation'],
+        $validated['state'] ?? null,
+        $validated['message'],
+    ));
+
+    return redirect()->route('contact')->with('contact_success', 'Thank you. Our team will respond within 2 business days.');
+})->middleware('throttle:5,60')->name('contact.submit');
+
 Route::get('/pricing', function () {
     return view('public.pricing', [
         'plans' => SubscriptionPlan::query()->where('is_active', true)->orderBy('sort_order')->get(),

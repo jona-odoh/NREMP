@@ -9,11 +9,11 @@
     title="REMP — National Rural Electrification Needs Assessment and Planning Platform"
     description="REMP turns community reports into verified assessments, costed recommendations, and funded investment plans — from Kogi pilot to all 774 LGAs."
 >
-    <!-- 2. HERO (Split Layout, REMP Brand Only, Pure HTML/Tailwind Dashboard Mock) -->
-    <section class="border-b border-border bg-surface dark:border-night-800 dark:bg-night-950">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
+    <!-- 2. HERO (Split Layout, White Background, Pure HTML/Tailwind Dashboard Mock) -->
+    <section class="border-b border-border bg-white dark:border-night-800 dark:bg-night-950">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
             <!-- Hero Left -->
-            <div class="lg:col-span-6 space-y-6">
+            <div class="space-y-6">
                 <span class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
                     National Rural Electrification Platform &bull; Nigeria
                 </span>
@@ -38,8 +38,8 @@
             </div>
 
             <!-- Hero Right: Original HTML/Tailwind REMP Dashboard Mock -->
-            <div class="lg:col-span-6">
-                <div class="rounded-card border border-border bg-card p-5 shadow-card dark:border-night-800 dark:bg-night-900 space-y-5" role="region" aria-label="Example REMP dashboard preview">
+            <div>
+                <div class="rounded-2xl border border-border bg-card p-5 shadow-card transition-all duration-200 hover:shadow-md dark:border-night-800 dark:bg-night-900 space-y-5" role="region" aria-label="Example REMP dashboard preview">
                     <div class="flex items-center justify-between border-b border-border pb-3 dark:border-night-800">
                         <div>
                             <p class="font-display text-sm font-bold text-night-900 dark:text-white">Kogi State Planning Overview</p>
@@ -353,7 +353,7 @@
     </section>
 
     <!-- 8. PRICING TEASER (3 Cards from subscription_plans) -->
-    <section class="border-t border-border bg-surface py-16 dark:border-night-800 dark:bg-night-950">
+    <section class="border-t border-border bg-white py-16 sm:py-20 dark:border-night-800 dark:bg-night-950">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -448,7 +448,7 @@
 
     <!-- 10. CTA BANNER -->
     <section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div class="rounded-card bg-night-900 px-6 py-14 text-center text-white sm:px-12">
+        <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
             <h2 class="font-display text-2xl font-bold sm:text-4xl">Ready to see your State's energy needs?</h2>
             <p class="mx-auto mt-3 max-w-xl text-sm text-white/80">
                 Launch your isolated workspace in minutes with a 14-day free trial, or speak directly with our deployment team.

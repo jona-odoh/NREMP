@@ -7,11 +7,14 @@ uses(RefreshDatabase::class);
 test('all public pages return 200 and contain zero dead placeholder href="#" links', function () {
     $publicRoutes = [
         '/',
+        '/how-it-works',
+        '/features',
         '/pricing',
+        '/api-docs',
+        '/contact',
         '/terms',
         '/privacy',
         '/cookies',
-        '/api-docs',
         '/report',
         '/track',
         '/register-tenant',
