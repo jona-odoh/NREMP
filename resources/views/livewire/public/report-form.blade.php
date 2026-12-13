@@ -331,9 +331,11 @@
                         </div>
 
                         <div class="rounded-card border border-border bg-surface p-4 dark:border-night-700 dark:bg-night-800">
-                            <label class="flex items-start gap-3 text-sm text-ink dark:text-white/90">
-                                <input type="checkbox" wire:model="consent" class="mt-0.5 h-4 w-4 rounded border-border text-power-800 focus:ring-power-600" required>
-                                <span>I confirm this information is true to my knowledge and may be verified by authorized LGA and State electrification officers. *</span>
+                            <label for="report_consent" class="flex items-start gap-3 text-sm text-ink dark:text-white">
+                                <input id="report_consent" type="checkbox" wire:model="consent" class="mt-0.5 h-4 w-4 rounded border-border text-power-800 focus:ring-2 focus:ring-power-600" required>
+                                <span>
+                                    I agree to the <a href="{{ route('terms') }}" target="_blank" class="font-medium text-power-800 underline dark:text-power-100">Terms</a> and <a href="{{ route('privacy') }}" target="_blank" class="font-medium text-power-800 underline dark:text-power-100">Privacy Policy</a>, and I consent to my report (without my phone or email) being used for electrification planning and anonymised partner exports.
+                                </span>
                             </label>
                             @error('consent')
                                 <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>

@@ -1,150 +1,193 @@
 <x-public-layout
-    title="How It Works — REMP v2.0 Rural Electrification Platform"
-    description="From no power to funded rural electrification project in four transparent, field-verified steps."
+    title="How It Works — REMP v2.0 Rural Electrification Workflow"
+    description="See how REMP connects community power reports, field verification, FRD demand assessment, and funded investment plans."
 >
     <!-- Hero -->
-    <section class="bg-white py-16 sm:py-20 lg:py-24 dark:bg-night-950">
-        <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-            <span class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
-                How REMP Works
-            </span>
-            <h1 class="mx-auto mt-4 max-w-3xl font-display text-4xl font-bold tracking-tight text-night-900 dark:text-white sm:text-5xl">
-                From no power to funded project, in 4 steps.
-            </h1>
-            <p class="mx-auto mt-4 max-w-2xl text-base text-muted sm:text-lg">
-                Every stage connects community voices, LGA field verification, engineering load models, and transparent funding plans.
-            </p>
-            <div class="mt-8 flex flex-wrap justify-center gap-4">
-                <x-button variant="primary" size="lg" :href="route('onboarding.register')">Start Free Trial</x-button>
-                <x-button variant="secondary" size="lg" :href="route('public.report')">Try Public Reporting</x-button>
+    <section
+        data-subtle-reveal
+        class="bg-white py-16 sm:py-20 lg:py-24 opacity-0 translate-y-2 transition-all duration-500 dark:bg-night-950"
+    >
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+            <div class="space-y-6">
+                <p class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
+                    How REMP works
+                </p>
+                <h1 class="font-display text-4xl font-bold leading-tight text-night-900 dark:text-white sm:text-5xl">
+                    From no power to funded project in four steps
+                </h1>
+                <p class="text-base leading-relaxed text-muted sm:text-lg">
+                    REMP standardises every stage from citizen submission to budget-capped investment planning so every State and LGA works from auditable figures.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a
+                        href="{{ route('onboarding.register') }}"
+                        class="inline-flex items-center gap-2 rounded-button bg-power-800 px-5 py-3 text-base font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600"
+                    >
+                        <span>Start Free Trial</span>
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                    <a
+                        href="{{ route('public.report') }}"
+                        class="inline-flex items-center rounded-button border border-border bg-white px-5 py-3 text-base font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white"
+                    >
+                        Try Public Reporting
+                    </a>
+                </div>
             </div>
+
+            <figure x-data="{ failed: false }" class="space-y-2">
+                <img
+                    x-show="!failed"
+                    x-on:error="failed = true"
+                    src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=1200&q=80"
+                    alt="Solar array and field engineering inspection site"
+                    loading="lazy"
+                    width="1200"
+                    height="750"
+                    class="w-full aspect-[16/10] rounded-2xl object-cover"
+                >
+                <div x-show="failed" x-cloak class="rounded-2xl border border-border bg-card p-6 space-y-2 dark:border-night-800 dark:bg-night-900">
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Field Verification Workflow</p>
+                    <p class="text-sm text-muted">Offline-capable field data collection synced via Sanctum to State review queues.</p>
+                </div>
+                <figcaption class="text-xs text-muted">Illustrative photo — not a REMP project site</figcaption>
+            </figure>
         </div>
     </section>
 
-    <!-- 4 Large Step Cards -->
+    <!-- 4 Steps Vertical List (No cards, no big numbers) -->
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach([
-                    [
-                        'num' => '01',
-                        'title' => 'Report',
-                        'who' => 'Community',
-                        'desc' => 'Residents or community leaders log electricity outages or unserved settlements in under 3 minutes via mobile web or SMS.',
-                        'bullets' => ['Cascading State -> LGA -> Ward selection', 'Optional GPS pin + photo evidence', 'Instant NG- tracking code + 24h dedup'],
-                        'cta' => 'Submit a Report',
-                        'href' => route('public.report'),
-                    ],
-                    [
-                        'num' => '02',
-                        'title' => 'Verify',
-                        'who' => 'LGA Officer',
-                        'desc' => 'Assigned LGA Officers review incoming reports and dispatch Field Collectors to ground-truth household and institutional data.',
-                        'bullets' => ['Strictly scoped to assigned LGAs', 'Offline-first field visit drafts + sync', 'Grid distance, terrain & security checks'],
-                        'cta' => 'Officer Sign In',
-                        'href' => route('login'),
-                    ],
-                    [
-                        'num' => '03',
-                        'title' => 'Assess',
-                        'who' => 'Energy Analyst',
-                        'desc' => 'Energy Analysts model household appliances, institutional anchor loads, and State solar profiles to compute demand and FRD.',
-                        'bullets' => ['Connected, diversified & loss kW math', 'Objective 0–100 FRD Need Score', 'Immutable parameter & cost snapshots'],
-                        'cta' => 'Explore Features',
-                        'href' => route('features'),
-                    ],
-                    [
-                        'num' => '04',
-                        'title' => 'Fund',
-                        'who' => 'State Admin',
-                        'desc' => 'Decision-makers rank communities transparently, build budget-capped Phase 1–3 plans, and export funder-ready dossiers.',
-                        'bullets' => ['5-criteria weights + national equity boost', 'PDF Community Dossiers & Excel plans', 'Anonymised Partner Pipeline & REST API'],
-                        'cta' => 'See Pricing',
-                        'href' => route('pricing'),
-                    ],
-                ] as $step)
-                    <div class="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-night-800 dark:bg-night-900">
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="font-display text-3xl font-bold text-sun-500">{{ $step['num'] }}</span>
-                                <span class="rounded-full bg-power-50 px-3 py-1 text-[11px] font-semibold text-power-800 dark:bg-night-800 dark:text-power-100">{{ $step['who'] }}</span>
-                            </div>
-                            <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">{{ $step['title'] }}</h2>
-                            <p class="text-sm leading-relaxed text-muted">{{ $step['desc'] }}</p>
-                            <div class="space-y-2 border-t border-border pt-3 dark:border-night-800">
-                                <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">What happens</p>
-                                <ul class="space-y-1.5 text-xs text-ink dark:text-white/85">
-                                    @foreach($step['bullets'] as $b)
-                                        <li class="flex items-start gap-2">
-                                            <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-power-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            <span>{{ $b }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-border dark:border-night-800">
-                            <a href="{{ $step['href'] }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">{{ $step['cta'] }} &rarr;</a>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-12">
+            <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">The four planning stages</h2>
+
+            <ol class="space-y-10">
+                <li class="space-y-3">
+                    <h3 class="font-display text-xl font-bold text-power-800 dark:text-power-100">Report — Community</h3>
+                    <p class="text-sm leading-relaxed text-muted">
+                        Any resident, community leader, or local representative reports an unserved community in under three minutes from a mobile phone.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-ink dark:text-white">
+                        <li>Captures State, LGA, Ward, community name, and optional Nigeria-bounded GPS coordinates.</li>
+                        <li>Deduplicates matching reports within 24 hours per tenant and community.</li>
+                        <li>Issues a unique tracking code (NG-STATE-YEAR-NNNNNN) for public status checks.</li>
+                    </ul>
+                    <p class="pt-1">
+                        <a href="{{ route('public.report') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Open Public Report Form</a>
+                    </p>
+                </li>
+
+                <li class="space-y-3">
+                    <h3 class="font-display text-xl font-bold text-power-800 dark:text-power-100">Verify — LGA Officer and Field Collector</h3>
+                    <p class="text-sm leading-relaxed text-muted">
+                        Assigned LGA officers review incoming reports and dispatch field collectors to confirm on-the-ground conditions.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-ink dark:text-white">
+                        <li>Strict LGA scoping restricts verification to assigned officers.</li>
+                        <li>Offline-capable field forms record household counts, public institutions, terrain, security, and grid distance.</li>
+                        <li>Every status transition is recorded in the verification audit trail.</li>
+                    </ul>
+                    <p class="pt-1">
+                        <a href="{{ route('login') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Sign In to Field Queue</a>
+                    </p>
+                </li>
+
+                <li class="space-y-3">
+                    <h3 class="font-display text-xl font-bold text-power-800 dark:text-power-100">Assess — Energy Analyst</h3>
+                    <p class="text-sm leading-relaxed text-muted">
+                        Analysts convert verified field inputs into connected load, diversified demand, daily energy requirements, and an FRD severity score.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-ink dark:text-white">
+                        <li>Uses State-specific solar Peak Sun Hours, coincidence factors, and distribution loss margins.</li>
+                        <li>Combines household appliance demand with schools, clinics, water pumps, and markets.</li>
+                        <li>Stores an immutable parameter snapshot and supersedes prior versions without overwriting history.</li>
+                    </ul>
+                    <p class="pt-1">
+                        <a href="{{ route('features') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Explore Assessment Engine</a>
+                    </p>
+                </li>
+
+                <li class="space-y-3">
+                    <h3 class="font-display text-xl font-bold text-power-800 dark:text-power-100">Fund — State Admin and Federal Planner</h3>
+                    <p class="text-sm leading-relaxed text-muted">
+                        Rule-based recommendations, Naira CAPEX estimates, and weighted rankings turn assessments into bankable project pipelines.
+                    </p>
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-ink dark:text-white">
+                        <li>Matches each community to the appropriate electrification solution and system size.</li>
+                        <li>Applies terrain, distance, and security multipliers plus 5% contingency using inflation-indexed templates.</li>
+                        <li>Generates budget-capped phased investment plans and PDF/Excel dossiers.</li>
+                    </ul>
+                    <p class="pt-1">
+                        <a href="{{ route('pricing') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Compare State Plans</a>
+                    </p>
+                </li>
+            </ol>
         </div>
     </section>
 
-    <!-- Timeline Diagram (Pure Tailwind) -->
-    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12">
-                <span class="text-xs font-semibold uppercase tracking-wider text-power-700">Typical Turnaround</span>
-                <h2 class="mt-2 font-display text-3xl font-bold text-night-900 dark:text-white">From submission to investment plan in 14 days</h2>
-            </div>
+    <hr class="mx-auto max-w-7xl border-border dark:border-night-800">
 
-            <div class="relative">
-                <div class="hidden lg:block absolute left-0 right-0 top-5 h-0.5 bg-border dark:bg-night-800" aria-hidden="true"></div>
-                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-                    @foreach([
-                        ['day' => 'Day 0', 'label' => 'Report', 'note' => 'Citizen submits via web or SMS'],
-                        ['day' => 'Day 1–3', 'label' => 'Verify', 'note' => 'LGA Officer & Field Collector confirm'],
-                        ['day' => 'Day 3–7', 'label' => 'Assess', 'note' => 'Demand (kW) & FRD score calculated'],
-                        ['day' => 'Day 7–14', 'label' => 'Recommend', 'note' => 'Solution sized & CAPEX estimated'],
-                        ['day' => 'Day 14+', 'label' => 'Plan', 'note' => 'Ranked in phased Investment Plan'],
-                    ] as $t)
-                        <div class="relative flex flex-col items-center text-center">
-                            <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-power-800 text-xs font-bold text-white shadow-sm dark:border-night-950">
-                                <span class="h-2.5 w-2.5 rounded-full bg-sun-500"></span>
-                            </span>
-                            <p class="mt-3 font-display text-xs font-bold uppercase tracking-wider text-sun-600">{{ $t['day'] }}</p>
-                            <h3 class="mt-1 font-display text-base font-bold text-night-900 dark:text-white">{{ $t['label'] }}</h3>
-                            <p class="mt-1 text-xs text-muted">{{ $t['note'] }}</p>
-                        </div>
-                    @endforeach
+    <!-- Simple Timeline -->
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+            <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Typical planning cycle</h2>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-power-800 dark:text-power-100">Day 0</p>
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Report</p>
+                    <p class="text-xs text-muted">Community submits need and receives tracking code.</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-power-800 dark:text-power-100">Day 1 to 3</p>
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Verify</p>
+                    <p class="text-xs text-muted">LGA officer reviews and schedules field visit.</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-power-800 dark:text-power-100">Day 3 to 7</p>
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Assess</p>
+                    <p class="text-xs text-muted">Demand kW, daily kWh, and FRD score calculated.</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-power-800 dark:text-power-100">Day 7 to 14</p>
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Recommend</p>
+                    <p class="text-xs text-muted">Solution sized and Naira CAPEX estimated.</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-power-800 dark:text-power-100">Day 14+</p>
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Plan</p>
+                    <p class="text-xs text-muted">Ranked into phased, budget-capped investment plans.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- FAQ Accordion -->
-    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <h2 class="mb-6 font-display text-2xl font-bold text-night-900 dark:text-white">Workflow Questions</h2>
-            <div x-data="{ openIdx: 0 }" class="space-y-3">
-                @foreach([
-                    ['q' => 'Can field collectors work without mobile internet?', 'a' => 'Yes. Field visits save locally in browser storage and sync automatically through the Sanctum offline sync endpoint once coverage returns.'],
-                    ['q' => 'What prevents duplicate reports for the same community?', 'a' => 'REMP checks per tenant and community within a 24-hour window and automatically links duplicate submissions to the original tracking code.'],
-                    ['q' => 'Do cost updates alter previously approved investment plans?', 'a' => 'Never. Every assessment and cost estimate stores an immutable JSON snapshot of parameters, solar PSH, and unit prices at the time of calculation.'],
-                ] as $idx => $faq)
-                    <div class="rounded-2xl border border-border bg-card dark:border-night-800 dark:bg-night-900">
-                        <button type="button"
-                                @click="openIdx = openIdx === {{ $idx }} ? null : {{ $idx }}"
-                                :aria-expanded="(openIdx === {{ $idx }}).toString()"
-                                class="flex w-full items-center justify-between px-5 py-4 text-left font-display text-sm font-semibold text-night-900 dark:text-white">
+    <!-- FAQ -->
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950" x-data="{ open: 0 }">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Workflow questions</h2>
+            @php
+                $faqs = [
+                    ['q' => 'Can field collectors work without internet access?', 'a' => 'Yes. Field visit forms save drafts locally in the browser and synchronise over Sanctum when connectivity returns.'],
+                    ['q' => 'What happens if parameters or prices change later?', 'a' => 'Completed assessments and cost estimates keep immutable snapshots so historical figures never shift retroactively.'],
+                    ['q' => 'How does the National Equity Modifier work?', 'a' => 'When enabled by a Federal planner, communities in the lowest-electrification quartile of States receive a capped equity bonus in national rankings.'],
+                ];
+            @endphp
+            <div class="divide-y divide-border border-t border-b border-border dark:divide-night-800 dark:border-night-800">
+                @foreach($faqs as $i => $faq)
+                    <div class="py-4">
+                        <button
+                            type="button"
+                            @click="open = open === {{ $i }} ? -1 : {{ $i }}"
+                            :aria-expanded="(open === {{ $i }}).toString()"
+                            class="flex w-full items-center justify-between text-left font-display text-base font-semibold text-night-900 focus:outline-none focus:ring-2 focus:ring-power-600 dark:text-white"
+                        >
                             <span>{{ $faq['q'] }}</span>
-                            <span class="text-muted" x-text="openIdx === {{ $idx }} ? '−' : '+'"></span>
+                            <svg class="h-4 w-4 shrink-0 text-power-800 transition-transform duration-200 dark:text-power-100" :class="open === {{ $i }} ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
-                        <div x-show="openIdx === {{ $idx }}" x-transition class="border-t border-border px-5 py-3.5 text-sm text-muted dark:border-night-800">
+                        <div x-show="open === {{ $i }}" x-cloak class="pt-3 text-sm leading-relaxed text-muted">
                             {{ $faq['a'] }}
                         </div>
                     </div>
@@ -153,15 +196,22 @@
         </div>
     </section>
 
-    <!-- CTA Banner -->
-    <section class="bg-white pb-20 dark:bg-night-950">
+    <!-- Solid CTA Banner -->
+    <section
+        data-subtle-reveal
+        class="bg-white pb-20 opacity-0 translate-y-2 transition-all duration-500 dark:bg-night-950"
+    >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
-                <h2 class="font-display text-2xl font-bold sm:text-4xl">Ready to launch your State workflow?</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white/80">Start with a 14-day Free Trial — no card required.</p>
+                <h2 class="font-display text-2xl font-bold sm:text-4xl">Start planning for your State today</h2>
+                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Launch a 14-day free trial workspace with no payment card required.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <x-button variant="accent" size="lg" :href="route('onboarding.register')">Start Free Trial</x-button>
-                    <x-button variant="secondary" size="lg" :href="route('contact')">Talk to Us</x-button>
+                    <a href="{{ route('onboarding.register') }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
+                        Start Free Trial
+                    </a>
+                    <a href="{{ route('pricing') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800 focus:outline-none focus:ring-2 focus:ring-white">
+                        View Pricing
+                    </a>
                 </div>
             </div>
         </div>

@@ -1,54 +1,63 @@
 @php
     $contactEmail = config('mail.from.address', 'hello@remp.com.ng');
-    $sections = [
-        ['id' => 'acceptance', 'title' => '1. Acceptance of Terms', 'body' => 'By accessing or using the National Rural Electrification Needs Assessment and Planning Platform (REMP v2.0), you agree to be bound by these Terms of Service and applicable laws of the Federal Republic of Nigeria.'],
-        ['id' => 'service', 'title' => '2. The Service', 'body' => 'REMP provides multi-tenant digital tools for public power-need reporting, field verification, GIS mapping, energy demand calculation, technical recommendation, CAPEX estimation, investment prioritisation, and anonymised partner data exports.'],
-        ['id' => 'accounts', 'title' => '3. Accounts & Tenants', 'body' => 'REMP operates under a strict SaaS hierarchy: Platform Super Admin > Federal Tenant > State Tenant > LGA and User roles. Each tenant workspace is row-level isolated. Tenant Administrators are responsible for managing user roles and keeping credentials secure.'],
-        ['id' => 'subscriptions', 'title' => '4. Subscriptions & Payments', 'body' => 'New workspaces begin with a 14-day Free Trial. Paid plans are billed via Paystack in Nigerian Naira (NGN) on a monthly or yearly cycle with automatic renewal unless cancelled. Refunds are available within 7 days of initial paid activation if no production reports or exports have been generated.'],
-        ['id' => 'acceptable-use', 'title' => '5. Acceptable Use', 'body' => 'Users must not submit fabricated community reports, include unnecessary personal data in open text fields, attempt to bypass TenantScope isolation, or scrape the Partner API beyond published rate limits (60 requests per minute).'],
-        ['id' => 'privacy', 'title' => '6. Data & Privacy', 'body' => 'Personal contact details submitted by community reporters are strictly protected and never exposed in Partner Pipeline exports or the Partner API. See our full Privacy Policy for details.'],
-        ['id' => 'ip', 'title' => '7. Intellectual Property', 'body' => 'Each State and Federal tenant retains full ownership of its community, verification, and planning datasets. The REMP software platform, calculation engine, and design system remain the intellectual property of the REMP platform operators.'],
-        ['id' => 'availability', 'title' => '8. Availability & Support', 'body' => 'We target high availability with automated daily backups at 02:00 WAT. Support tiers vary by plan from email support (State Basic) to dedicated SLA support (Federal Enterprise).'],
-        ['id' => 'liability', 'title' => '9. Limitation of Liability', 'body' => 'REMP is provided on an "as-is" engineering decision-support basis. Cost estimates and recommendations are planning models and do not constitute binding EPC quotes or guarantees of project funding.'],
-        ['id' => 'termination', 'title' => '10. Suspension & Termination', 'body' => 'Workspaces may be suspended for non-payment or terms violations. Upon termination, tenants may request a full export of their workspace data within 30 days.'],
-        ['id' => 'changes', 'title' => '11. Changes to Terms', 'body' => 'We may update these Terms from time to time. Material changes will be communicated via in-app notifications and email to Tenant Administrators at least 14 days in advance.'],
-        ['id' => 'contact', 'title' => '12. Contact', 'body' => "Questions regarding these Terms should be directed to {$contactEmail}."],
-    ];
 @endphp
 
 <x-public-layout
-    title="Terms of Service — REMP v2.0"
-    description="Terms of Service governing access, multi-tenant subscriptions, and acceptable use of REMP v2.0."
+    title="Terms and Conditions — REMP v2.0"
+    description="Terms of service governing government, partner, and public use of REMP v2.0."
 >
-    <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div class="mb-8">
-            <x-badge variant="power">Legal &middot; Updated 2026</x-badge>
-            <h1 class="mt-3 font-display text-3xl font-bold text-ink dark:text-white">Terms of Service</h1>
-            <p class="mt-2 text-sm text-muted">Governing use of the REMP v2.0 National Rural Electrification Platform.</p>
-        </div>
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="space-y-3">
+                <h1 class="font-display text-3xl font-bold text-night-900 dark:text-white sm:text-4xl">Terms and Conditions</h1>
+                <p class="text-sm text-muted">Last updated: December 2026</p>
+                <p class="text-base text-muted">
+                    These Terms of Service govern access to {{ config('app.name', 'REMP') }} (REMP v2.0) by public reporters, State agencies, Federal planners, and development partners.
+                </p>
+            </div>
 
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <aside class="lg:col-span-3">
-                <div class="sticky top-24 rounded-card border border-border bg-card p-4 text-xs dark:border-night-800 dark:bg-night-900">
-                    <p class="mb-2 font-display font-semibold uppercase tracking-wider text-muted">Contents</p>
-                    <ul class="space-y-1.5">
-                        @foreach($sections as $s)
-                            <li><a href="#{{ $s['id'] }}" class="text-muted hover:text-power-700 dark:hover:text-power-100">{{ $s['title'] }}</a></li>
-                        @endforeach
-                    </ul>
-                </div>
-            </aside>
+            <div class="space-y-8 text-sm leading-relaxed text-ink dark:text-white">
+                <section id="acceptance" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Acceptance and Service Scope</h2>
+                    <p>
+                        By registering a workspace or submitting a community report, you agree to these terms and our <a href="{{ route('privacy') }}" class="font-medium text-power-800 underline dark:text-power-100">Privacy Policy</a>. REMP provides rural electrification needs intake, verification, engineering demand assessment, costing, and investment planning tools.
+                    </p>
+                </section>
 
-            <div class="lg:col-span-9 space-y-5">
-                @foreach($sections as $s)
-                    <x-card id="{{ $s['id'] }}" class="scroll-mt-24 space-y-2">
-                        <h2 class="font-display text-lg font-semibold text-ink dark:text-white">{{ $s['title'] }}</h2>
-                        <p class="text-sm leading-relaxed text-muted">{{ $s['body'] }}</p>
-                        @if($s['id'] === 'privacy')
-                            <p class="text-xs"><a href="{{ route('privacy') }}" class="font-medium text-power-700 underline">Read the full Privacy Policy</a></p>
-                        @endif
-                    </x-card>
-                @endforeach
+                <section id="accounts" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Accounts and Tenant Isolation</h2>
+                    <p>
+                        Workspaces operate under a Super Admin, Federal, State, and LGA hierarchy. Each State tenant is isolated at the database query level and is responsible for managing its assigned users and roles.
+                    </p>
+                </section>
+
+                <section id="refunds" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Subscriptions, Payments, and Refunds</h2>
+                    <p>
+                        New workspaces receive a 14-day Free Trial with no payment card required. Paid subscriptions are billed in Nigerian Naira (&#8358;) via Paystack. Full refunds are available within 7 calendar days if no assessments or recommendations have been generated. See our full <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Refund Policy</a>.
+                    </p>
+                </section>
+
+                <section id="termination" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Termination and 30-Day Data Export</h2>
+                    <p>
+                        You may cancel your subscription at any time from Billing. Upon cancellation or suspension for non-payment, your workspace remains accessible in read-only mode for <strong>30 calendar days</strong> so authorised admins can export reports, assessments, and plans in PDF, Excel, or CSV format before archival.
+                    </p>
+                </section>
+
+                <section id="liability" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Liability</h2>
+                    <p>
+                        REMP is provided on an <em>as-is</em> basis as a planning support tool. Cost estimates use configurable Naira templates and do not constitute a binding contractor bid or guarantee of project funding.
+                    </p>
+                </section>
+
+                <section id="governing-law" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Governing Law and Contact</h2>
+                    <p>
+                        These terms are governed by the laws of the Federal Republic of Nigeria. For legal or billing inquiries, contact <a href="mailto:{{ $contactEmail }}" class="font-medium text-power-800 underline dark:text-power-100">{{ $contactEmail }}</a>.
+                    </p>
+                </section>
             </div>
         </div>
     </section>

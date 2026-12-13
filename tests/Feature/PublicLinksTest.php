@@ -15,6 +15,7 @@ test('all public pages return 200 and contain zero dead placeholder href="#" lin
         '/terms',
         '/privacy',
         '/cookies',
+        '/refund-policy',
         '/report',
         '/track',
         '/register-tenant',

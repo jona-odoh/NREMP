@@ -5,6 +5,7 @@ namespace App\Livewire\Billing;
 use App\Models\Payment;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use App\Services\DeletionService;
 use App\Services\PaymentService;
 use App\Services\SubscriptionService;
 use App\Services\TenantContext;
@@ -19,8 +20,20 @@ class BillingPage extends Component
 {
     public string $cancelReason = '';
 
+    public bool $acceptTerms = false;
+
+    public string $refundReason = '';
+
+    public string $deletionReason = '';
+
     public function subscribeToPlan(int $planId, PaymentService $paymentService, TenantContext $tenantContext): mixed
     {
+        $this->validate([
+            'acceptTerms' => ['accepted'],
+        ], [
+            'acceptTerms.accepted' => 'You must agree to the Terms and Privacy Policy before proceeding.',
+        ]);
+
         /** @var User $user */
         $user = Auth::user();
         $tenant = $tenantContext->get() ?? $user->tenant;
@@ -49,6 +62,45 @@ class BillingPage extends Component
 
             return null;
         }
+    }
+
+    public function requestRefund(TenantContext $tenantContext): void
+    {
+        $this->validate([
+            'refundReason' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+        $tenant = $tenantContext->get() ?? $user->tenant;
+        abort_if($tenant === null, 404);
+
+        activity('billing')
+            ->causedBy($user)
+            ->performedOn($tenant)
+            ->withProperties([
+                'tenant_id' => $tenant->id,
+                'reason' => trim($this->refundReason),
+                'requested_by_email' => $user->email,
+            ])
+            ->log('Tenant submitted refund request for Super Admin review');
+
+        $this->refundReason = '';
+        session()->flash('status', 'Refund request submitted. Super Admin will review eligibility under our 7-day Refund Policy and process via Paystack within 7-14 business days.');
+    }
+
+    public function requestDataDeletion(DeletionService $deletionService): void
+    {
+        $this->validate([
+            'deletionReason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+        $deletionService->requestDeletion($user, $this->deletionReason);
+        $this->deletionReason = '';
+
+        session()->flash('status', 'Data deletion request submitted. Super Admin will review and anonymise your personal data.');
     }
 
     public function cancelSubscription(SubscriptionService $subscriptionService, TenantContext $tenantContext): void

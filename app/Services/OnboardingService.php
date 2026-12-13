@@ -143,6 +143,7 @@ class OnboardingService
                 'password' => Hash::make($data['password']),
                 'status' => UserStatus::Active,
                 'email_verified_at' => null,
+                'consent_at' => now(),
             ]);
 
             $roleName = match ($type) {

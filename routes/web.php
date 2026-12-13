@@ -171,6 +171,9 @@ Route::post('/contact', function (Request $request) {
         'organisation' => ['required', 'string', 'min:2', 'max:180'],
         'state' => ['nullable', 'string', 'max:80'],
         'message' => ['required', 'string', 'min:10', 'max:3000'],
+        'consent' => ['accepted'],
+    ], [
+        'consent.accepted' => 'You must agree to the Terms and Privacy Policy before sending a message.',
     ]);
 
     $recipient = (string) config('mail.from.address', 'hello@remp.com.ng');
@@ -193,6 +196,7 @@ Route::get('/pricing', function () {
 Route::view('/terms', 'public.terms')->name('terms');
 Route::view('/privacy', 'public.privacy')->name('privacy');
 Route::view('/cookies', 'public.cookies')->name('cookies');
+Route::view('/refund-policy', 'public.refund-policy')->name('refund-policy');
 Route::view('/api-docs', 'public.api-docs')->name('api-docs');
 
 // Customized Breeze (Blade + Livewire) Auth Routes

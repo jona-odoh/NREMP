@@ -72,9 +72,9 @@
                     </div>
                 </div>
 
-                <label class="flex items-start gap-2 text-xs">
-                    <input type="checkbox" wire:model="acceptTerms" class="mt-0.5 rounded border-border text-power-800" />
-                    <span>I agree to the <a href="{{ route('terms') }}" target="_blank" class="font-medium text-power-700 underline">REMP Terms of Service</a>.</span>
+                <label for="onboarding_accept_terms" class="flex items-start gap-2 text-xs">
+                    <input id="onboarding_accept_terms" type="checkbox" wire:model="acceptTerms" class="mt-0.5 rounded border-border text-power-800 focus:ring-2 focus:ring-power-600" />
+                    <span>I agree to the <a href="{{ route('terms') }}" target="_blank" class="font-medium text-power-800 underline">Terms</a> and <a href="{{ route('privacy') }}" target="_blank" class="font-medium text-power-800 underline">Privacy Policy</a>.</span>
                 </label>
                 @error('acceptTerms') <p class="text-xs text-danger">{{ $message }}</p> @enderror
 

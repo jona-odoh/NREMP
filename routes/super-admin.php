@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\SuperAdmin\DeletionRequestList;
 use App\Livewire\SuperAdmin\PaymentList;
 use App\Livewire\SuperAdmin\PlanForm;
 use App\Livewire\SuperAdmin\PlanList;
@@ -24,4 +25,5 @@ Route::prefix('super-admin')
         Route::get('/plans/create', PlanForm::class)->name('plans.create');
         Route::get('/plans/{plan}/edit', PlanForm::class)->name('plans.edit');
         Route::get('/payments', PaymentList::class)->name('payments.index');
+        Route::get('/deletion-requests', DeletionRequestList::class)->name('deletion-requests.index');
     });

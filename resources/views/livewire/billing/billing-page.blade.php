@@ -32,6 +32,27 @@
         @endif
     </x-card>
 
+    <x-card class="space-y-3">
+        <div class="flex items-start gap-3">
+            <input
+                id="billing_accept_terms"
+                type="checkbox"
+                wire:model="acceptTerms"
+                class="mt-1 h-4 w-4 rounded border-border text-power-800 focus:ring-2 focus:ring-power-600"
+            />
+            <label for="billing_accept_terms" class="text-sm text-ink dark:text-white">
+                I agree to the
+                <a href="{{ route('terms') }}" class="font-medium text-power-800 underline dark:text-power-100">Terms and Conditions</a>,
+                <a href="{{ route('privacy') }}" class="font-medium text-power-800 underline dark:text-power-100">Privacy Policy</a>,
+                and
+                <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Refund Policy</a>.
+            </label>
+        </div>
+        @error('acceptTerms')
+            <p class="text-xs text-danger">{{ $message }}</p>
+        @enderror
+    </x-card>
+
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         @foreach($plans as $plan)
             <x-card class="flex flex-col justify-between space-y-4">
@@ -48,7 +69,7 @@
                     </ul>
                 </div>
                 <x-button type="button" wire:click="subscribeToPlan({{ $plan->id }})" variant="primary" class="w-full">
-                    {{ (float) $plan->price_ngn <= 0 ? 'Start Trial' : 'Pay via Paystack' }}
+                    {{ (float) $plan->price_ngn <= 0 ? 'Start Free Trial' : 'Pay ' . \App\Support\Money::formatNaira((float) $plan->price_ngn) }}
                 </x-button>
             </x-card>
         @endforeach
@@ -88,9 +109,40 @@
         <x-card class="space-y-3 border-danger/30">
             <h3 class="font-display text-base font-semibold text-danger">Cancel Subscription</h3>
             <form wire:submit="cancelSubscription" class="flex flex-col gap-3 sm:flex-row">
-                <x-input type="text" wire:model="cancelReason" placeholder="Reason for cancellation (required)..." class="flex-1" required />
+                <label for="billing_cancel_reason" class="sr-only">Reason for cancellation</label>
+                <x-input id="billing_cancel_reason" type="text" wire:model="cancelReason" placeholder="Reason for cancellation (required)..." class="flex-1" required />
                 <x-button type="submit" variant="danger">Cancel Subscription</x-button>
             </form>
         </x-card>
     @endif
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <x-card class="space-y-3">
+            <h3 class="font-display text-base font-semibold text-ink dark:text-white">Request Refund</h3>
+            <p class="text-xs text-muted">
+                Eligible within 7 days of payment if no assessments or recommendations have been generated.
+                <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Read Refund Policy</a>.
+            </p>
+            <form wire:submit="requestRefund" class="flex flex-col gap-3 sm:flex-row">
+                <label for="billing_refund_reason" class="sr-only">Reason for refund request</label>
+                <x-input id="billing_refund_reason" type="text" wire:model="refundReason" placeholder="Reason for refund request..." class="flex-1" required />
+                <x-button type="submit" variant="secondary">Request Refund</x-button>
+            </form>
+            @error('refundReason')
+                <p class="text-xs text-danger">{{ $message }}</p>
+            @enderror
+        </x-card>
+
+        <x-card class="space-y-3">
+            <h3 class="font-display text-base font-semibold text-ink dark:text-white">Request Data Deletion</h3>
+            <p class="text-xs text-muted">
+                Request anonymisation of your personal account details and reporter contact fields. Community planning audit records are retained in anonymised form.
+            </p>
+            <form wire:submit="requestDataDeletion" class="flex flex-col gap-3 sm:flex-row">
+                <label for="billing_deletion_reason" class="sr-only">Reason for data deletion request</label>
+                <x-input id="billing_deletion_reason" type="text" wire:model="deletionReason" placeholder="Optional reason for deletion request..." class="flex-1" />
+                <x-button type="submit" variant="danger">Request Data Deletion</x-button>
+            </form>
+        </x-card>
+    </div>
 </div>

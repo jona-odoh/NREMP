@@ -119,6 +119,7 @@ class CreatePublicReport
                 'submitted_ip' => $data['submitted_ip'] ?? null,
                 'user_agent' => $data['user_agent'] ?? null,
                 'duplicate_of_id' => $original?->id,
+                'consent_at' => $data['consent_at'] ?? now(),
             ]);
         });
 

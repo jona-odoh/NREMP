@@ -6,13 +6,13 @@ use Illuminate\Support\Facades\File;
 
 uses(RefreshDatabase::class);
 
-test('rebuilt landing page renders all REMP sections cleanly with zero Skilline copy, zero external images, and zero raw hex in Blade', function () {
+test('rebuilt landing page renders all REMP sections cleanly with zero Skilline copy, licensed images only, and zero raw hex in Blade', function () {
     app(SubscriptionService::class)->seedDefaultPlans();
 
     $response = $this->get('/');
 
     $response->assertOk()
-        ->assertSee('Every community. Every State.')
+        ->assertSee('Every community, every State, one plan for power')
         ->assertSee('Start Free Trial')
         ->assertSee('Piloted in Kogi')
         ->assertSee('Okene')
@@ -27,7 +27,6 @@ test('rebuilt landing page renders all REMP sections cleanly with zero Skilline 
         ->assertDontSee('mhaecal', false)
         ->assertDontSee('Student', false)
         ->assertDontSee('Teacher', false)
-        ->assertDontSee('<img', false)
         ->assertDontSee('href="#"', false);
 
     // Ensure landing.blade.php uses design tokens only — zero raw 6-digit hex colors

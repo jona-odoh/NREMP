@@ -53,3 +53,10 @@
     @apply bg-night-950 text-white;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

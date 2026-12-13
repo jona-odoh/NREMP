@@ -102,7 +102,7 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|register-tenant|onboarding|how-it-works|features|contact|pricing|terms|privacy|cookies|api-docs|notifications|api-tokens|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|register-tenant|onboarding|how-it-works|features|contact|pricing|terms|privacy|cookies|refund-policy|api-docs|notifications|api-tokens|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {

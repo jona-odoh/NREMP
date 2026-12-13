@@ -1,461 +1,328 @@
 @php
-    $contactEmail = config('mail.from.address', 'hello@remp.com.ng');
-    $trialPrice = (float) ($plans['free-trial']['price_ngn'] ?? 0);
-    $proPrice = (float) ($plans['state-pro']['price_ngn'] ?? 500000);
-    $fedPrice = (float) ($plans['federal-enterprise']['price_ngn'] ?? 2500000);
+    $stats = $landingStats ?? [
+        'communities_reported' => 0,
+        'communities_assessed' => 0,
+        'total_demand_kw' => 0.0,
+        'states_covered' => 0,
+    ];
+    $plansMap = $plans ?? [];
+    $basicPrice = (float) ($plansMap['state-basic']['price_ngn'] ?? 250000);
+    $proPrice = (float) ($plansMap['state-pro']['price_ngn'] ?? 500000);
+    $fedPrice = (float) ($plansMap['federal-enterprise']['price_ngn'] ?? 2500000);
 @endphp
 
 <x-public-layout
-    title="REMP — National Rural Electrification Needs Assessment and Planning Platform"
-    description="REMP turns community reports into verified assessments, costed recommendations, and funded investment plans — from Kogi pilot to all 774 LGAs."
+    title="REMP v2.0 — National Rural Electrification Needs Assessment and Planning Platform"
+    description="REMP turns community electricity reports into verified assessments, costed recommendations, and funded investment plans across Nigeria."
 >
-    <!-- 2. HERO (Split Layout, White Background, Pure HTML/Tailwind Dashboard Mock) -->
-    <section class="border-b border-border bg-white dark:border-night-800 dark:bg-night-950">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-24">
-            <!-- Hero Left -->
+    <!-- Hero (Split text + licensed image with HTML fallback) -->
+    <section
+        data-subtle-reveal
+        class="bg-white py-16 sm:py-20 lg:py-24 opacity-0 translate-y-2 transition-all duration-500 dark:bg-night-950"
+    >
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
             <div class="space-y-6">
-                <span class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
-                    National Rural Electrification Platform &bull; Nigeria
-                </span>
+                <p class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
+                    National Rural Electrification Platform for Nigeria
+                </p>
 
-                <h1 class="font-display text-4xl font-bold leading-tight tracking-tight text-night-900 dark:text-white sm:text-5xl lg:text-[52px]">
-                    Every community. Every State. One plan for power.
+                <h1 class="font-display text-4xl font-bold leading-tight text-night-900 dark:text-white sm:text-5xl">
+                    Every community, every State, one plan for power
                 </h1>
 
                 <p class="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                    REMP turns community reports into verified assessments, costed recommendations, and funded investment plans — from Kogi pilot to all 774 LGAs.
+                    REMP turns community electricity reports into verified assessments, rule-based recommendations, and costed investment plans across all 36 States, the FCT, and 774 LGAs.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <x-button variant="primary" size="lg" :href="route('onboarding.register')">Start Free Trial</x-button>
-                    <x-button variant="secondary" size="lg" :href="route('pricing')">See Pricing</x-button>
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                    <a
+                        href="{{ route('onboarding.register') }}"
+                        class="inline-flex items-center gap-2 rounded-button bg-power-800 px-5 py-3 text-base font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600"
+                    >
+                        <span>Start Free Trial</span>
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                    <a
+                        href="{{ route('pricing') }}"
+                        class="inline-flex items-center rounded-button border border-border bg-white px-5 py-3 text-base font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white"
+                    >
+                        View Pricing
+                    </a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-muted">
-                    <span>Piloted in Kogi &bull; Okene, Idah, Kabba/Bunu</span>
-                    <span>14-day trial &bull; No card required</span>
-                </div>
+                <p class="text-xs text-muted">
+                    Piloted in Kogi (Okene, Idah, Kabba/Bunu). Built for the Federal Ministry of Power and State rural electrification agencies. 14-day trial with no card required.
+                </p>
             </div>
 
-            <!-- Hero Right: Original HTML/Tailwind REMP Dashboard Mock -->
-            <div>
-                <div class="rounded-2xl border border-border bg-card p-5 shadow-card transition-all duration-200 hover:shadow-md dark:border-night-800 dark:bg-night-900 space-y-5" role="region" aria-label="Example REMP dashboard preview">
-                    <div class="flex items-center justify-between border-b border-border pb-3 dark:border-night-800">
+            <figure x-data="{ failed: false }" class="space-y-2">
+                <img
+                    x-show="!failed"
+                    x-on:error="failed = true"
+                    src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1200&q=80"
+                    alt="Solar photovoltaic panels installed in a rural electrification field"
+                    loading="eager"
+                    fetchpriority="high"
+                    width="1200"
+                    height="900"
+                    class="w-full aspect-[4/3] rounded-2xl object-cover"
+                >
+                <div x-show="failed" x-cloak class="rounded-2xl border border-border bg-card p-6 space-y-4 dark:border-night-800 dark:bg-night-900">
+                    <p class="text-xs font-semibold text-power-800 dark:text-power-100">Example planning summary</p>
+                    <div class="grid grid-cols-3 gap-4">
                         <div>
-                            <p class="font-display text-sm font-bold text-night-900 dark:text-white">Kogi State Planning Overview</p>
-                            <p class="text-[11px] text-muted">Example dashboard &middot; Illustrative planning model</p>
+                            <p class="text-xs text-muted">Assessed</p>
+                            <p class="font-display text-xl font-bold text-night-900 dark:text-white">312</p>
                         </div>
-                        <span class="rounded-full bg-power-100 px-2.5 py-0.5 text-[11px] font-semibold text-power-800">v2.0</span>
-                    </div>
-
-                    <!-- Mini Stat Row -->
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="rounded-button border border-border bg-surface p-3 dark:border-night-700 dark:bg-night-800">
-                            <p class="text-[10px] font-medium uppercase text-muted">Assessed</p>
-                            <p class="mt-1 font-display text-lg font-bold text-night-900 dark:text-white">48</p>
+                        <div>
+                            <p class="text-xs text-muted">Demand</p>
+                            <p class="font-display text-xl font-bold text-power-800 dark:text-power-100">4,820 kW</p>
                         </div>
-                        <div class="rounded-button border border-border bg-surface p-3 dark:border-night-700 dark:bg-night-800">
-                            <p class="text-[10px] font-medium uppercase text-muted">Demand</p>
-                            <p class="mt-1 font-display text-lg font-bold text-power-800 dark:text-power-100">2.4 MW</p>
-                        </div>
-                        <div class="rounded-button border border-border bg-surface p-3 dark:border-night-700 dark:bg-night-800">
-                            <p class="text-[10px] font-medium uppercase text-muted">CAPEX</p>
-                            <p class="mt-1 font-display text-lg font-bold text-night-900 dark:text-white">&#8358;1.6B</p>
+                        <div>
+                            <p class="text-xs text-muted">CAPEX</p>
+                            <p class="font-display text-xl font-bold text-night-900 dark:text-white">&#8358;6.4B</p>
                         </div>
                     </div>
-
-                    <!-- Mini FRD Bar Chart -->
-                    <div class="space-y-2">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">FRD Need Distribution</p>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex items-center gap-3">
-                                <span class="w-16 text-muted">Critical</span>
-                                <div class="h-2.5 flex-1 rounded-full bg-surface dark:bg-night-800">
-                                    <div class="h-2.5 w-4/5 rounded-full bg-danger"></div>
-                                </div>
-                                <span class="w-8 text-right font-display font-semibold">19</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span class="w-16 text-muted">High</span>
-                                <div class="h-2.5 flex-1 rounded-full bg-surface dark:bg-night-800">
-                                    <div class="h-2.5 w-3/5 rounded-full bg-sun-500"></div>
-                                </div>
-                                <span class="w-8 text-right font-display font-semibold">14</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span class="w-16 text-muted">Moderate</span>
-                                <div class="h-2.5 flex-1 rounded-full bg-surface dark:bg-night-800">
-                                    <div class="h-2.5 w-2/5 rounded-full bg-sun-400"></div>
-                                </div>
-                                <span class="w-8 text-right font-display font-semibold">10</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <span class="w-16 text-muted">Low</span>
-                                <div class="h-2.5 flex-1 rounded-full bg-surface dark:bg-night-800">
-                                    <div class="h-2.5 w-1/5 rounded-full bg-success"></div>
-                                </div>
-                                <span class="w-8 text-right font-display font-semibold">5</span>
-                            </div>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span>Critical need</span>
+                            <span class="font-semibold text-danger">42%</span>
                         </div>
-                    </div>
-
-                    <!-- Mini Ranked List -->
-                    <div class="space-y-2 border-t border-border pt-3 dark:border-night-800">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">Top Priority Queue</p>
-                        <div class="divide-y divide-border text-xs dark:divide-night-800">
-                            <div class="flex items-center justify-between py-2">
-                                <span class="font-medium text-night-900 dark:text-white">1. Obehira (Okene)</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="rounded bg-danger/15 px-2 py-0.5 text-[10px] font-bold text-danger">CRITICAL</span>
-                                    <span class="font-display font-semibold">&#8358;45.5M</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between py-2">
-                                <span class="font-medium text-night-900 dark:text-white">2. Ugwoda (Idah)</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="rounded bg-sun-100 px-2 py-0.5 text-[10px] font-bold text-sun-600">HIGH</span>
-                                    <span class="font-display font-semibold">&#8358;38.2M</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between py-2">
-                                <span class="font-medium text-night-900 dark:text-white">3. Ayetoro (Kabba/Bunu)</span>
-                                <div class="flex items-center gap-2">
-                                    <span class="rounded bg-sun-100 px-2 py-0.5 text-[10px] font-bold text-sun-600">HIGH</span>
-                                    <span class="font-display font-semibold">&#8358;31.0M</span>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="h-2 w-full rounded-full bg-surface"><div class="h-2 w-5/12 rounded-full bg-danger"></div></div>
                     </div>
                 </div>
-            </div>
+                <figcaption class="text-xs text-muted">Illustrative photo — not a REMP project site</figcaption>
+            </figure>
         </div>
     </section>
 
-    <!-- 3. STATS BAR (Live Cached Numbers from DashboardService) -->
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div class="mb-4 flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Live from REMP</span>
-            <a href="{{ route('public.report') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Submit a community report &rarr;</a>
-        </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <x-stat label="Communities Reported" :value="number_format($landingStats['communities_reported'] ?? 0)" />
-            <x-stat label="Communities Assessed" :value="number_format($landingStats['communities_assessed'] ?? 0)" />
-            <x-stat label="Total Demand (kW)" :value="number_format((float) ($landingStats['total_demand_kw'] ?? 0), 1) . ' kW'" />
-            <x-stat label="States Covered" :value="number_format($landingStats['states_covered'] ?? 0) . ' / 37'" />
-        </div>
-    </section>
-
-    <!-- 4. TRUST / PILOT BAR -->
-    <section class="border-y border-border bg-card dark:border-night-800 dark:bg-night-900">
-        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs sm:flex-row sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-                <span class="font-display font-semibold text-night-900 dark:text-white">Piloted in Kogi State</span>
-                <span class="rounded-full bg-power-50 px-3 py-1 font-medium text-power-800 dark:bg-night-800 dark:text-power-100">Okene</span>
-                <span class="rounded-full bg-power-50 px-3 py-1 font-medium text-power-800 dark:bg-night-800 dark:text-power-100">Idah</span>
-                <span class="rounded-full bg-power-50 px-3 py-1 font-medium text-power-800 dark:bg-night-800 dark:text-power-100">Kabba/Bunu</span>
-            </div>
-            <p class="font-medium text-muted">Built for Federal Ministry of Power / REA</p>
-        </div>
-    </section>
-
-    <!-- 5. FEATURES (3-Col Cards, 6 Cards, Original Inline SVGs) -->
-    <section id="features" class="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-2xl text-center">
-            <span class="text-xs font-semibold uppercase tracking-wider text-power-700">Platform Capabilities</span>
-            <h2 class="mt-2 font-display text-3xl font-bold text-night-900 dark:text-white">Built for the full rural electrification lifecycle</h2>
-            <p class="mt-3 text-sm text-muted">Six integrated modules that connect citizens, field engineers, state planners, and funders.</p>
-        </div>
-
-        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <!-- Card 1: Public Reporting -->
-            <x-card class="flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-button bg-power-100 text-power-800 dark:bg-power-900 dark:text-power-100">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
-                            <circle cx="12" cy="11" r="2" />
-                        </svg>
-                    </div>
-                    <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Public Reporting</h3>
-                    <p class="text-sm text-muted">Anyone can report no power in 3 minutes, with GPS + tracking code.</p>
-                </div>
-                <a href="{{ route('public.report') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Learn more &rarr;</a>
-            </x-card>
-
-            <!-- Card 2: Field Verification -->
-            <x-card class="flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-button bg-power-100 text-power-800 dark:bg-power-900 dark:text-power-100">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4" />
-                        </svg>
-                    </div>
-                    <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Field Verification</h3>
-                    <p class="text-sm text-muted">LGA Officers verify reports, collect GPS, photos, and grid distance.</p>
-                </div>
-                <a href="{{ route('login') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Learn more &rarr;</a>
-            </x-card>
-
-            <!-- Card 3: Energy Assessment -->
-            <x-card class="flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-button bg-power-100 text-power-800 dark:bg-power-900 dark:text-power-100">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <rect x="4" y="3" width="16" height="18" rx="2" />
-                            <path stroke-linecap="round" d="M8 7h8M8 11h2M12 11h4M8 15h2M12 15h4" />
-                        </svg>
-                    </div>
-                    <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Energy Assessment</h3>
-                    <p class="text-sm text-muted">Real demand + FRD score (0-100) from appliances, solar, and institutions.</p>
-                </div>
-                <a href="{{ route('login') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Learn more &rarr;</a>
-            </x-card>
-
-            <!-- Card 4: Recommendation + Costing -->
-            <x-card class="flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-button bg-power-100 text-power-800 dark:bg-power-900 dark:text-power-100">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3a6 6 0 00-3 11.197V16a1 1 0 001 1h4a1 1 0 001-1v-1.803A6 6 0 0012 3zM10 21h4" />
-                        </svg>
-                    </div>
-                    <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Recommendation + Costing</h3>
-                    <p class="text-sm text-muted">Right solution + full CAPEX in &#8358;, with sizing and feasibility.</p>
-                </div>
-                <a href="{{ route('login') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Learn more &rarr;</a>
-            </x-card>
-
-            <!-- Card 5: Prioritisation -->
-            <x-card class="flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-button bg-power-100 text-power-800 dark:bg-power-900 dark:text-power-100">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5M12 16V8M17 16v-9" />
-                        </svg>
-                    </div>
-                    <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Prioritisation</h3>
-                    <p class="text-sm text-muted">Rank every community by need, population, cost, and equity.</p>
-                </div>
-                <a href="{{ route('pricing') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Learn more &rarr;</a>
-            </x-card>
-
-            <!-- Card 6: Investment Plans -->
-            <x-card class="flex flex-col justify-between space-y-4">
-                <div class="space-y-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-button bg-power-100 text-power-800 dark:bg-power-900 dark:text-power-100">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v5h5M9 13h6M9 17h4" />
-                        </svg>
-                    </div>
-                    <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Investment Plans</h3>
-                    <p class="text-sm text-muted">Budget-capped, phased plans funders can actually approve.</p>
-                </div>
-                <a href="{{ route('pricing') }}" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">Learn more &rarr;</a>
-            </x-card>
-        </div>
-    </section>
-
-    <!-- 6. HOW IT WORKS (4 Numbered Steps, Horizontal Desktop / Stacked Mobile) -->
-    <section id="how-it-works" class="scroll-mt-20 border-y border-border bg-card py-16 dark:border-night-800 dark:bg-night-900">
+    <!-- Live Stats Row (Plain numbers, no cards) -->
+    <section class="bg-white py-12 dark:bg-night-950">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-2xl text-center">
-                <span class="text-xs font-semibold uppercase tracking-wider text-power-700">How It Works</span>
-                <h2 class="mt-2 font-display text-3xl font-bold text-night-900 dark:text-white">Four steps from report to funded power</h2>
+            <div class="grid grid-cols-2 gap-8 lg:grid-cols-4">
+                <div>
+                    <p class="font-display text-3xl font-bold text-night-900 dark:text-white sm:text-4xl">{{ number_format((int) $stats['communities_reported']) }}</p>
+                    <p class="mt-1 text-sm text-muted">Communities reported</p>
+                </div>
+                <div>
+                    <p class="font-display text-3xl font-bold text-power-800 dark:text-power-100 sm:text-4xl">{{ number_format((int) $stats['communities_assessed']) }}</p>
+                    <p class="mt-1 text-sm text-muted">Communities assessed</p>
+                </div>
+                <div>
+                    <p class="font-display text-3xl font-bold text-night-900 dark:text-white sm:text-4xl">{{ number_format((float) $stats['total_demand_kw'], 1) }} kW</p>
+                    <p class="mt-1 text-sm text-muted">Calculated demand</p>
+                </div>
+                <div>
+                    <p class="font-display text-3xl font-bold text-power-800 dark:text-power-100 sm:text-4xl">{{ number_format((int) $stats['states_covered']) }}</p>
+                    <p class="mt-1 text-sm text-muted">States covered</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="mx-auto max-w-7xl border-border dark:border-night-800">
+
+    <!-- How It Works (Plain list with titles and 1 line each — no cards, no big numbers) -->
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="max-w-2xl space-y-3">
+                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">How REMP works from report to funding</h2>
+                <p class="text-base text-muted">
+                    Four structured stages keep citizen submissions, field engineering visits, demand math, and investment budgets connected in one auditable workflow.
+                </p>
             </div>
 
-            <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-4">
-                @foreach([
-                    ['num' => '01', 'title' => 'Report', 'desc' => 'Community reports no power.'],
-                    ['num' => '02', 'title' => 'Verify', 'desc' => 'Field team verifies on site.'],
-                    ['num' => '03', 'title' => 'Assess', 'desc' => 'Demand + FRD calculated.'],
-                    ['num' => '04', 'title' => 'Fund', 'desc' => 'Ranked plan + costed proposal.'],
-                ] as $idx => $step)
-                    <div class="relative flex flex-col items-center text-center">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-sun-500 font-display text-sm font-bold text-night-900">
-                            {{ $step['num'] }}
-                        </div>
-                        @if($idx < 3)
-                            <svg class="pointer-events-none absolute -right-4 top-5 hidden h-4 w-4 text-muted md:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            <ol class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <li class="space-y-2">
+                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Report</h3>
+                    <p class="text-sm leading-relaxed text-muted">Residents or community leaders submit an electricity need online or by SMS and receive a tracking code.</p>
+                </li>
+                <li class="space-y-2">
+                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Verify</h3>
+                    <p class="text-sm leading-relaxed text-muted">LGA officers verify the report and field collectors record GPS, household count, institutions, and grid distance.</p>
+                </li>
+                <li class="space-y-2">
+                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Assess</h3>
+                    <p class="text-sm leading-relaxed text-muted">Energy analysts calculate household and institutional demand, daily kWh, and an auditable 0 to 100 FRD score.</p>
+                </li>
+                <li class="space-y-2">
+                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Fund</h3>
+                    <p class="text-sm leading-relaxed text-muted">State planners rank communities, build budget-capped investment plans, and export PDF dossiers for funders.</p>
+                </li>
+            </ol>
+
+            <div>
+                <a href="{{ route('how-it-works') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">
+                    Read the full four-stage workflow
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Split (Left text + bullets, right licensed image) -->
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+            <div class="space-y-6">
+                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Built for State isolation and national visibility</h2>
+                <p class="text-base text-muted">
+                    Each State workspace isolates its operational records while providing standardised metrics for Federal planning and anonymised Partner API feeds.
+                </p>
+
+                <ul class="space-y-3 text-sm text-ink dark:text-white">
+                    <li>Public reporting with 24-hour per-community deduplication and Nigeria GPS bounds validation.</li>
+                    <li>Viewport-capped GIS map built for 100,000+ communities with FRD severity clustering.</li>
+                    <li>Rule-based engineering recommendations with terrain and security logistics multipliers in Naira.</li>
+                    <li>Weighted five-criteria prioritisation with an optional National Equity Modifier.</li>
+                </ul>
+
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="{{ route('features') }}" class="rounded-button bg-power-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600">
+                        Explore All Features
+                    </a>
+                    <a href="{{ route('public.report') }}" class="rounded-button border border-border bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white">
+                        Submit Community Report
+                    </a>
+                </div>
+            </div>
+
+            <figure x-data="{ failed: false }" class="space-y-2">
+                <img
+                    x-show="!failed"
+                    x-on:error="failed = true"
+                    src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=80"
+                    alt="Electricity distribution lines crossing rural countryside"
+                    loading="lazy"
+                    width="1200"
+                    height="750"
+                    class="w-full aspect-[16/10] rounded-2xl object-cover"
+                >
+                <div x-show="failed" x-cloak class="rounded-2xl border border-border bg-card p-6 space-y-3 dark:border-night-800 dark:bg-night-900">
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">National GIS Coverage</p>
+                    <p class="text-sm text-muted">36 States and FCT, 774 LGAs, viewport-capped marker clustering.</p>
+                </div>
+                <figcaption class="text-xs text-muted">Illustrative photo — not a REMP project site</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- Pricing Teaser (Table, not cards) -->
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="max-w-2xl space-y-2">
+                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Transparent pricing for government planning</h2>
+                <p class="text-base text-muted">Start with a 14-day free trial and upgrade when your State is ready to publish investment plans.</p>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-border dark:border-night-800">
+                <table class="min-w-full divide-y divide-border text-sm dark:divide-night-800">
+                    <thead class="bg-power-50 text-left text-xs font-semibold text-power-800 dark:bg-night-800 dark:text-power-100">
+                        <tr>
+                            <th class="px-5 py-3.5">Plan</th>
+                            <th class="px-5 py-3.5">Monthly Price</th>
+                            <th class="px-5 py-3.5">Scope</th>
+                            <th class="px-5 py-3.5 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border bg-white dark:divide-night-800 dark:bg-night-900">
+                        <tr>
+                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">Free Trial</td>
+                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">&#8358;0 for 14 days</td>
+                            <td class="px-5 py-4 text-muted">5 users, 100 communities, reporting and FRD assessment</td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('onboarding.register', ['plan' => 'trial']) }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Start Free Trial</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">State Basic</td>
+                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">{{ \App\Support\Money::formatNaira($basicPrice) }} / month</td>
+                            <td class="px-5 py-4 text-muted">20 users, 5,000 communities, GIS map, costing</td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('onboarding.register', ['plan' => 'state-basic']) }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Choose State Basic</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">State Pro</td>
+                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">{{ \App\Support\Money::formatNaira($proPrice) }} / month</td>
+                            <td class="px-5 py-4 text-muted">50 users, unlimited communities, prioritisation, investment plans, PDF/Excel reports</td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('onboarding.register', ['plan' => 'state-pro']) }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Choose State Pro</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">Federal Enterprise</td>
+                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">{{ \App\Support\Money::formatNaira($fedPrice) }} / month</td>
+                            <td class="px-5 py-4 text-muted">200 users, all 37 States and FCT, national prioritisation, Partner API</td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('contact') }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Contact Team</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ (Plain accordion) -->
+    <section class="bg-white py-16 sm:py-20 dark:bg-night-950" x-data="{ open: 0 }">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Frequently asked questions</h2>
+            @php
+                $faqs = [
+                    ['q' => 'Do I need a card for the trial?', 'a' => 'No. You can register a workspace and evaluate REMP for 14 days without entering payment card details.'],
+                    ['q' => 'Is each State workspace isolated?', 'a' => 'Yes. Row-level tenant scoping ensures a State can only view and manage its own reports, field visits, assessments, and investment plans.'],
+                    ['q' => 'Are reporter phone numbers shared with external partners?', 'a' => 'No. Partner API responses and partner pipeline exports strip all reporter names, phone numbers, and emails.'],
+                ];
+            @endphp
+            <div class="divide-y divide-border border-t border-b border-border dark:divide-night-800 dark:border-night-800">
+                @foreach($faqs as $i => $faq)
+                    <div class="py-4">
+                        <button
+                            type="button"
+                            @click="open = open === {{ $i }} ? -1 : {{ $i }}"
+                            :aria-expanded="(open === {{ $i }}).toString()"
+                            class="flex w-full items-center justify-between text-left font-display text-base font-semibold text-night-900 focus:outline-none focus:ring-2 focus:ring-power-600 dark:text-white"
+                        >
+                            <span>{{ $faq['q'] }}</span>
+                            <svg
+                                class="h-4 w-4 shrink-0 text-power-800 transition-transform duration-200 dark:text-power-100"
+                                :class="open === {{ $i }} ? 'rotate-180' : ''"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                aria-hidden="true"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
-                        @endif
-                        <h3 class="mt-4 font-display text-base font-bold text-night-900 dark:text-white">{{ $step['title'] }}</h3>
-                        <p class="mt-1 text-sm text-muted">{{ $step['desc'] }}</p>
+                        </button>
+                        <div x-show="open === {{ $i }}" x-cloak class="pt-3 text-sm leading-relaxed text-muted">
+                            {{ $faq['a'] }}
+                        </div>
                     </div>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <!-- 7. MAP / GIS TEASER (Reversed Split — Visual Left, Text Right, Zero Leaflet JS on Landing) -->
-    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <!-- Visual Left -->
-            <div class="lg:col-span-6">
-                <x-card class="space-y-4">
-                    <div class="flex items-center justify-between border-b border-border pb-3 dark:border-night-800">
-                        <div>
-                            <p class="font-display text-base font-bold text-night-900 dark:text-white">Nigeria &bull; 37 States</p>
-                            <p class="text-xs text-muted">State-level FRD overview &middot; Drill down to 774 LGAs</p>
-                        </div>
-                        <x-badge variant="power">GIS Ready</x-badge>
-                    </div>
-                    <div class="divide-y divide-border text-sm dark:divide-night-800">
-                        @foreach([
-                            ['name' => 'Kogi', 'lgas' => '21 LGAs', 'frd' => 'CRITICAL', 'cls' => 'bg-danger/15 text-danger'],
-                            ['name' => 'Niger', 'lgas' => '25 LGAs', 'frd' => 'HIGH', 'cls' => 'bg-sun-100 text-sun-600'],
-                            ['name' => 'Kwara', 'lgas' => '16 LGAs', 'frd' => 'HIGH', 'cls' => 'bg-sun-100 text-sun-600'],
-                            ['name' => 'Nasarawa', 'lgas' => '13 LGAs', 'frd' => 'MODERATE', 'cls' => 'bg-sun-50 text-earth-700'],
-                            ['name' => 'Kaduna', 'lgas' => '23 LGAs', 'frd' => 'HIGH', 'cls' => 'bg-sun-100 text-sun-600'],
-                        ] as $st)
-                            <div class="flex items-center justify-between py-2.5">
-                                <div>
-                                    <span class="font-medium text-night-900 dark:text-white">{{ $st['name'] }}</span>
-                                    <span class="ml-2 text-xs text-muted">{{ $st['lgas'] }}</span>
-                                </div>
-                                <span class="rounded px-2 py-0.5 text-[10px] font-bold {{ $st['cls'] }}">{{ $st['frd'] }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="pt-2">
-                        <x-button variant="secondary" size="sm" class="w-full" :href="route('login')">View Map</x-button>
-                    </div>
-                </x-card>
-            </div>
-
-            <!-- Text Right -->
-            <div class="lg:col-span-6 space-y-5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-power-700">National GIS Map</span>
-                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">See every community on one map.</h2>
-                <p class="text-sm leading-relaxed text-muted">
-                    Built for national scale across 100,000+ communities without slowing down field phones or state planning offices.
-                </p>
-                <ul class="space-y-2.5 text-sm text-night-900 dark:text-white/90">
-                    @foreach([
-                        'Viewport-capped queries (max 500 markers per view for fast loads)',
-                        'MarkerCluster grouping coloured by highest FRD severity',
-                        'Fixed FRD colours (Critical, High, Moderate, Low) + Verified rings',
-                        'Instant drill-down from Nigeria -> State -> LGA -> Ward -> Community',
-                    ] as $bullet)
-                        <li class="flex items-start gap-2.5">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-power-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                            <span>{{ $bullet }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-                <div class="pt-2">
-                    <x-button variant="primary" :href="route('login')">Explore Map</x-button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 8. PRICING TEASER (3 Cards from subscription_plans) -->
-    <section class="border-t border-border bg-white py-16 sm:py-20 dark:border-night-800 dark:bg-night-950">
+    <!-- Solid CTA Banner (Once-only subtle reveal) -->
+    <section
+        data-subtle-reveal
+        class="bg-white pb-20 opacity-0 translate-y-2 transition-all duration-500 dark:bg-night-950"
+    >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-power-700">Pricing</span>
-                    <h2 class="mt-1 font-display text-3xl font-bold text-night-900 dark:text-white">Priced for Nigerian States &amp; Federal Agencies</h2>
+            <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
+                <h2 class="font-display text-2xl font-bold sm:text-4xl">Ready to map your State energy needs</h2>
+                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Provision a State workspace in minutes with a 14-day free trial.</p>
+                <div class="mt-8 flex flex-wrap justify-center gap-4">
+                    <a href="{{ route('onboarding.register') }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
+                        Start Free Trial
+                    </a>
+                    <a href="{{ route('contact') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800 focus:outline-none focus:ring-2 focus:ring-white">
+                        Talk to Our Team
+                    </a>
                 </div>
-                <a href="{{ route('pricing') }}" class="text-sm font-semibold text-power-800 hover:underline dark:text-power-100">See all pricing &rarr;</a>
-            </div>
-
-            <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-                <x-card class="flex flex-col justify-between space-y-5">
-                    <div class="space-y-2">
-                        <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Free Trial</h3>
-                        <p class="font-display text-3xl font-bold text-night-900 dark:text-white">&#8358;{{ number_format($trialPrice, 0) }} <span class="text-xs font-normal text-muted">/ 14 days</span></p>
-                        <ul class="space-y-1.5 pt-2 text-xs text-muted">
-                            <li>5 users &amp; 100 communities</li>
-                            <li>Public reporting &amp; verification queue</li>
-                            <li>Energy assessment &amp; FRD scoring</li>
-                        </ul>
-                    </div>
-                    <x-button variant="primary" class="w-full" :href="route('onboarding.register', ['plan' => 'trial'])">Start Free Trial</x-button>
-                </x-card>
-
-                <x-card class="flex flex-col justify-between space-y-5 border-2 border-power-600">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">State Pro</h3>
-                            <span class="rounded-full bg-sun-500 px-2.5 py-0.5 text-[11px] font-bold text-night-900">Most Popular</span>
-                        </div>
-                        <p class="font-display text-3xl font-bold text-night-900 dark:text-white">&#8358;{{ number_format($proPrice, 0) }} <span class="text-xs font-normal text-muted">/ month</span></p>
-                        <ul class="space-y-1.5 pt-2 text-xs text-muted">
-                            <li>50 users &amp; unlimited communities</li>
-                            <li>Prioritisation, equity &amp; investment plans</li>
-                            <li>PDF dossiers, Excel exports &amp; comparison</li>
-                        </ul>
-                    </div>
-                    <x-button variant="accent" class="w-full" :href="route('onboarding.register', ['plan' => 'state-pro'])">Start with Trial</x-button>
-                </x-card>
-
-                <x-card class="flex flex-col justify-between space-y-5">
-                    <div class="space-y-2">
-                        <h3 class="font-display text-lg font-bold text-night-900 dark:text-white">Federal Enterprise</h3>
-                        <p class="font-display text-3xl font-bold text-night-900 dark:text-white">&#8358;{{ number_format($fedPrice, 0) }} <span class="text-xs font-normal text-muted">/ month</span></p>
-                        <ul class="space-y-1.5 pt-2 text-xs text-muted">
-                            <li>200 users across all 37 States + FCT</li>
-                            <li>National prioritisation &amp; Partner API</li>
-                            <li>Dedicated support &amp; uptime SLA</li>
-                        </ul>
-                    </div>
-                    <x-button variant="primary" class="w-full" :href="'mailto:' . $contactEmail . '?subject=REMP%20Federal%20Enterprise'">Contact Sales</x-button>
-                </x-card>
-            </div>
-        </div>
-    </section>
-
-    <!-- 9. FAQ TEASER (2 Questions, Alpine Accordion) -->
-    <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
-        <div class="mb-6 flex items-center justify-between">
-            <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Quick Answers</h2>
-            <a href="{{ route('pricing') }}#faq" class="text-xs font-semibold text-power-800 hover:underline dark:text-power-100">All FAQs &rarr;</a>
-        </div>
-        <div x-data="{ openIdx: 0 }" class="space-y-3">
-            <div class="rounded-card border border-border bg-card dark:border-night-800 dark:bg-night-900">
-                <button type="button"
-                        @click="openIdx = openIdx === 0 ? null : 0"
-                        :aria-expanded="(openIdx === 0).toString()"
-                        aria-label="Toggle trial card FAQ"
-                        class="flex w-full items-center justify-between px-5 py-4 text-left font-display text-sm font-semibold text-night-900 dark:text-white">
-                    <span>Do I need a card for the trial?</span>
-                    <span class="text-muted" x-text="openIdx === 0 ? '−' : '+'"></span>
-                </button>
-                <div x-show="openIdx === 0" x-transition class="border-t border-border px-5 py-3.5 text-sm text-muted dark:border-night-800">
-                    No. Every new workspace starts with a 14-day Free Trial with no card required.
-                </div>
-            </div>
-
-            <div class="rounded-card border border-border bg-card dark:border-night-800 dark:bg-night-900">
-                <button type="button"
-                        @click="openIdx = openIdx === 1 ? null : 1"
-                        :aria-expanded="(openIdx === 1).toString()"
-                        aria-label="Toggle data isolation FAQ"
-                        class="flex w-full items-center justify-between px-5 py-4 text-left font-display text-sm font-semibold text-night-900 dark:text-white">
-                    <span>Is my State's data isolated?</span>
-                    <span class="text-muted" x-text="openIdx === 1 ? '−' : '+'"></span>
-                </button>
-                <div x-show="openIdx === 1" x-transition style="display: none;" class="border-t border-border px-5 py-3.5 text-sm text-muted dark:border-night-800">
-                    Yes. Every tenant is strictly row-level isolated using Laravel TenantScope and Spatie Permission Teams.
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 10. CTA BANNER -->
-    <section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
-            <h2 class="font-display text-2xl font-bold sm:text-4xl">Ready to see your State's energy needs?</h2>
-            <p class="mx-auto mt-3 max-w-xl text-sm text-white/80">
-                Launch your isolated workspace in minutes with a 14-day free trial, or speak directly with our deployment team.
-            </p>
-            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-                <x-button variant="accent" size="lg" :href="route('onboarding.register')">Start Free Trial</x-button>
-                <x-button variant="secondary" size="lg" :href="'mailto:' . $contactEmail">Talk to us</x-button>
             </div>
         </div>
     </section>

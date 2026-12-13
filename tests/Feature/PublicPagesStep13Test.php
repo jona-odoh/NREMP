@@ -10,7 +10,7 @@ test('how it works page renders with 4 steps, timeline, and navbar links', funct
     $response = $this->get('/how-it-works');
 
     $response->assertOk()
-        ->assertSee('From no power to funded project, in 4 steps.')
+        ->assertSee('From no power to funded project in four steps')
         ->assertSee('Day 0')
         ->assertSee('Home')
         ->assertSee('How It Works')
@@ -20,15 +20,14 @@ test('how it works page renders with 4 steps, timeline, and navbar links', funct
         ->assertSee('Contact');
 });
 
-test('features page renders 9 feature cards and shared plan comparison table', function () {
+test('features page renders mixed alternating feature blocks and shared plan comparison table', function () {
     $response = $this->get('/features');
 
     $response->assertOk()
-        ->assertSee('Everything a State needs to plan power.')
+        ->assertSee('Everything a State needs to plan power')
         ->assertSee('Public Reporting')
-        ->assertSee('National GIS Map')
+        ->assertSee('National GIS')
         ->assertSee('Partner API')
-        ->assertSee('Notifications & Alerts')
         ->assertSee('Feature Availability by Plan');
 });
 
@@ -37,7 +36,7 @@ test('contact page renders form and queues contact email on valid submission', f
 
     $this->get('/contact')
         ->assertOk()
-        ->assertSee('Talk to the REMP team.');
+        ->assertSee('Talk to the REMP team');
 
     $response = $this->post('/contact', [
         'name' => 'Amina Ibrahim',
@@ -45,6 +44,7 @@ test('contact page renders form and queues contact email on valid submission', f
         'organisation' => 'Kogi State Rural Electrification Agency',
         'state' => 'Kogi',
         'message' => 'We would like to schedule a walkthrough of the State Pro plan for our planning officers.',
+        'consent' => '1',
     ]);
 
     $response->assertRedirect('/contact')
@@ -62,7 +62,9 @@ test('contact form fails validation when email is missing', function () {
 
     $response = $this->from('/contact')->post('/contact', [
         'name' => 'Amina Ibrahim',
+        'organisation' => 'Kogi State REA',
         'message' => 'Please reach out with more details about REMP onboarding.',
+        'consent' => '1',
     ]);
 
     $response->assertRedirect('/contact')
@@ -77,6 +79,7 @@ test('contact form honeypot silently blocks bot submissions without queuing mail
     $response = $this->post('/contact', [
         'name' => 'Spam Bot',
         'email' => 'bot@example.com',
+        'organisation' => 'Bot Org',
         'message' => 'Automated submission that should be silently ignored by honeypot.',
         'website' => 'https://spam.example.com',
     ]);

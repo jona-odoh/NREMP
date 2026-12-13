@@ -104,6 +104,7 @@ class PublicReport extends Model
         'duplicate_of_id',
         'field_visit_id',
         'assigned_to',
+        'consent_at',
     ];
 
     /**

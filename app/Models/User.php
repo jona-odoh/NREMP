@@ -58,6 +58,7 @@ class User extends Authenticatable
         'avatar_path',
         'status',
         'password',
+        'consent_at',
     ];
 
     /**

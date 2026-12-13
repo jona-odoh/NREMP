@@ -70,3 +70,16 @@ php vendor/phpstan/phpstan/phpstan analyse --memory-limit=512M
 5. Run `npm run build`.
 6. Configure cron for `php artisan schedule:run` (`00:00` expire subscriptions, `02:00` backup, `08:00` expiring reminders) and Supervisor for `php artisan queue:work` / `php artisan horizon`.
 7. Verify `GET /health` returns HTTP 200 and review `/admin/deployment-checklist`.
+
+
+## Public Design & Legal Compliance (Step 13b)
+
+- **Anti-Slop Public Design**: Clean white backgrounds (`bg-white`), mixed layouts (plain stats row, vertical workflow list, alternating feature splits, pricing table teaser, and pricing cards only on `/pricing`), Sora + Inter typography, solid REMP theme tokens, zero raw hex in Blade, zero emojis, zero fake testimonials, and zero unsupported claims.
+- **Licensed Illustrative Photography**: Up to 5 licensed Unsplash/Pexels photos across public pages with descriptive `alt` text, explicit `width`/`height`, graceful HTML fallback on load failure, and explicit `"Illustrative photo — not a REMP project site"` captions.
+- **Subtle Accessible Motion**: Once-only `translate-y-2` fade-up on Hero and CTA banners via `resources/js/public.js` with full `@media (prefers-reduced-motion: reduce)` support.
+- **No Third-Party Trackers in v2.0**: Zero Google Analytics, Facebook Pixel, Hotjar, or advertising scripts are loaded on public or authenticated pages.
+- **NDPA Privacy, Consent & Data Deletion**:
+  - Dedicated legal pages at `/privacy`, `/terms`, `/cookies`, and `/refund-policy`.
+  - Accessible Alpine cookie consent banner (`<x-cookie-banner />`) on public pages.
+  - Explicit consent checkboxes on `/report`, `/register-tenant`, `/contact`, and `/billing`, storing `consent_at` timestamps on `public_reports` and `users`.
+  - User-initiated data deletion requests (`deletion_requests` table) reviewed by Super Admin at `/super-admin/deletion-requests` and executed via `DeletionService::approveAndAnonymise()`.
