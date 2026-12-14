@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\BlogService;
+use App\Services\ErrorLogService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -31,4 +32,12 @@ Schedule::call(static function (): void {
 })
     ->hourly()
     ->name('remp:blog-maintenance')
+    ->withoutOverlapping();
+
+Schedule::call(static function (): void {
+    app(ErrorLogService::class)->clearOldLogs();
+})
+    ->dailyAt('03:00')
+    ->timezone('Africa/Lagos')
+    ->name('remp:clear-old-error-logs')
     ->withoutOverlapping();

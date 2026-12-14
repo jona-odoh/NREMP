@@ -3,6 +3,7 @@
 use App\Livewire\Blog\BlogForm;
 use App\Livewire\Blog\BlogManager;
 use App\Livewire\SuperAdmin\DeletionRequestList;
+use App\Livewire\SuperAdmin\ErrorLogList;
 use App\Livewire\SuperAdmin\PaymentList;
 use App\Livewire\SuperAdmin\PlanForm;
 use App\Livewire\SuperAdmin\PlanList;
@@ -31,4 +32,5 @@ Route::prefix('super-admin')
         Route::get('/blog', BlogManager::class)->name('blog.index');
         Route::get('/blog/create', BlogForm::class)->name('blog.create');
         Route::get('/blog/{post}/edit', BlogForm::class)->name('blog.edit');
+        Route::get('/error-logs', ErrorLogList::class)->name('error-logs.index');
     });

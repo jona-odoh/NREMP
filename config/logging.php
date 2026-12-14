@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\CreateDiscordLogger;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -54,8 +55,17 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'single,discord')),
             'ignore_exceptions' => false,
+        ],
+
+        'discord' => [
+            'driver' => 'custom',
+            'via' => CreateDiscordLogger::class,
+            'level' => 'error',
+            'webhook_url' => env('DISCORD_ERRORS_WEBHOOK_URL'),
+            'enabled' => env('DISCORD_ENABLED', true),
+            'mention_role_id' => env('DISCORD_MENTION_ROLE_ID'),
         ],
 
         'single' => [

@@ -5,6 +5,7 @@
     $pendingCounts = app(\App\Services\DashboardService::class)->getSidebarPendingCounts($currentTenant?->id);
     $pendingReportsBadge = $pendingCounts['pending_reports'] ?? 0;
     $blogDraftsBadge = app(\App\Services\BlogService::class)->getDraftCount($currentTenant?->id);
+    $unresolvedErrorsBadge = auth()->user()?->isSuperAdmin() ? (app(\App\Services\ErrorLogService::class)->getCachedStats()['unresolved'] ?? 0) : 0;
 @endphp
 
 <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
@@ -71,6 +72,13 @@
                     <span>Blog</span>
                     @if($blogDraftsBadge > 0)
                         <span class="rounded-full bg-sun-500 px-2 py-0.5 text-[11px] font-bold text-night-900">{{ $blogDraftsBadge }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('super-admin.error-logs.index') }}"
+                   class="flex items-center justify-between gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('super-admin.error-logs.*') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                    <span>Error Logs</span>
+                    @if($unresolvedErrorsBadge > 0)
+                        <span class="rounded-full bg-danger px-2 py-0.5 text-[11px] font-bold text-white">{{ $unresolvedErrorsBadge }}</span>
                     @endif
                 </a>
                 <div class="my-3 border-t border-night-800"></div>

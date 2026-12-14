@@ -91,3 +91,26 @@ php vendor/phpstan/phpstan/phpstan analyse --memory-limit=512M
 - **Markdown Editor & Scheduling**: Plain Markdown editor with Alpine Write/Preview toggle (powered by Laravel's built-in `Str::markdown()`), automatic reading time calculation, collision-safe slugs (`-2`, `-3`), required alt text for featured images, cached view counting (`BlogService::incrementViews()` + hourly sync), and scheduled publishing via `routes/console.php`.
 - **Public Blog, RSS & Sitemap**: `/blog`, `/blog/{slug}`, `/blog/category/{slug}`, `/blog/tag/{slug}`, `/blog/search?q=`, `/blog/feed.xml`, and `/sitemap.xml`.
 - **Privacy-Respecting Share Buttons**: `<x-share-buttons />` provides 6 monochrome REMP-themed share links (X, LinkedIn, Facebook, WhatsApp, Email, Copy Link) with `rel="noopener"`, `aria-label`, zero fake share counts, and zero UTM tracking parameters.
+
+
+## Discord Error Monitoring (Step 15)
+
+REMP v2.0 mirrors all application errors (`error`, `critical`, `alert`, `emergency`), unhandled exceptions, failed queued jobs, and webhook errors to a private Discord channel in real-time, while storing redacted copies in `error_logs` viewable at `/super-admin/error-logs`.
+
+### Setup Steps
+1. Create a Discord server and a private channel named `#remp-errors`.
+2. Open **Channel Settings -> Integrations -> Webhooks -> New Webhook**, name it **REMP Errors**, and click **Copy Webhook URL**.
+3. Paste the URL into your local or production `.env` (never commit real webhook URLs):
+   ```env
+   LOG_STACK=single,discord
+   DISCORD_ERRORS_WEBHOOK_URL=https://discord.com/api/webhooks/...
+   DISCORD_ENABLED=true
+   DISCORD_MENTION_ROLE_ID=
+   ```
+4. Clear config cache and run the test command:
+   ```bash
+   php artisan config:clear
+   php artisan remp:test-discord-error
+   ```
+5. Confirm the test alert appears in `#remp-errors` and in `/super-admin/error-logs` (Super Admin only).
+6. Use a separate Discord webhook URL for production vs local development so test errors never mix with production alerts.
