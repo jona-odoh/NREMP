@@ -40,7 +40,7 @@
                     <x-select label="State" name="state_id" wire:model.live="state_id">
                         <option value="">All States (National)</option>
                         @foreach($states as $state)
-                            <option value="{{ $state->id }}">{{ $state->name }} ({{ $state->code }})</option>
+                            <option value="{{ data_get($state, 'id') }}">{{ data_get($state, 'name', 'Unknown') }} ({{ data_get($state, 'code', '') }})</option>
                         @endforeach
                     </x-select>
 
@@ -48,14 +48,14 @@
                         <x-select label="LGA" name="lga_id" wire:model.live="lga_id" :disabled="!$state_id">
                             <option value="">All LGAs</option>
                             @foreach($lgas as $lga)
-                                <option value="{{ $lga->id }}">{{ $lga->name }}</option>
+                                <option value="{{ data_get($lga, 'id') }}">{{ data_get($lga, 'name', 'Unknown') }}</option>
                             @endforeach
                         </x-select>
 
                         <x-select label="Ward" name="ward_id" wire:model.live="ward_id" :disabled="!$lga_id">
                             <option value="">All Wards</option>
                             @foreach($wards as $ward)
-                                <option value="{{ $ward->id }}">{{ $ward->name }}</option>
+                                <option value="{{ data_get($ward, 'id') }}">{{ data_get($ward, 'name', 'Unknown') }}</option>
                             @endforeach
                         </x-select>
                     </div>

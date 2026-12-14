@@ -17,6 +17,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+// Map filter geography data shape: plain arrays with keys id, name (and code for states).
 #[Layout('layouts.app')]
 #[Title('National GIS Map — REMP')]
 class MapPage extends Component
@@ -108,17 +109,34 @@ class MapPage extends Component
             && ! $user->hasRoleInTenant(UserRole::StateAdmin)
             && ($user->hasRoleInTenant(UserRole::LgaOfficer) || $user->hasRoleInTenant(UserRole::FieldCollector));
 
-        $states = $lookupService->getStates($tenant);
+        $states = $lookupService->getStates($tenant)
+            ->map(static fn (mixed $s): array => [
+                'id' => (int) data_get($s, 'id'),
+                'name' => (string) data_get($s, 'name', 'Unknown'),
+                'code' => (string) data_get($s, 'code', ''),
+            ]);
+
         $lgas = $this->state_id !== null
             ? Lga::query()
                 ->where('state_id', $this->state_id)
                 ->when($isRestricted, fn (Builder $q) => $q->whereIn('id', $user->effectiveLgaIds()))
                 ->orderBy('name')
                 ->get(['id', 'name'])
+                ->map(static fn (Lga $l): array => [
+                    'id' => $l->id,
+                    'name' => $l->name,
+                ])
             : collect();
 
         $wards = $this->lga_id !== null
-            ? Ward::query()->where('lga_id', $this->lga_id)->orderBy('name')->get(['id', 'name'])
+            ? Ward::query()
+                ->where('lga_id', $this->lga_id)
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(static fn (Ward $w): array => [
+                    'id' => $w->id,
+                    'name' => $w->name,
+                ])
             : collect();
 
         $stats = $gisService->summaryStats([
