@@ -37,7 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->reportable(static function (Throwable $e): void {
             try {
-                app(ErrorLogService::class)->logError([
+                $errorLogService = app(ErrorLogService::class);
+                $errorLogService->logError([
                     'level' => 'error',
                     'message' => $e->getMessage() !== '' ? $e->getMessage() : $e::class,
                     'file' => $e->getFile(),
@@ -50,6 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     'user_id' => auth()->check() ? auth()->id() : null,
                     'tenant_id' => app()->bound(TenantContext::class) ? app(TenantContext::class)->id() : null,
                 ]);
+                $errorLogService->markExceptionRecorded($e);
             } catch (Throwable) {
                 // Never break exception reporting
             }

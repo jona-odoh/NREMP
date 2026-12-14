@@ -106,21 +106,25 @@ class DiscordLogger extends AbstractProcessingHandler
 
             $redactedMessage = $service->redactString($record->message);
 
-            // Persist redacted error log in DB (deduped in 1h)
-            $service->logError([
-                'level' => $levelName,
-                'message' => $redactedMessage,
-                'file' => $file,
-                'line' => $line,
-                'url' => $url,
-                'method' => $method,
-                'user_id' => $userId,
-                'tenant_id' => $tenantId,
-                'ip' => $ip,
-                'user_agent' => $userAgent,
-                'context' => $record->context,
-                'stack_trace' => $trace,
-            ]);
+            // Persist redacted error log in DB (deduped in 1h). Skip if the exception
+            // handler already persisted this exact throwable (prevents duplicate rows).
+            $alreadyRecorded = $exception instanceof Throwable && $service->wasExceptionRecorded($exception);
+            if (! $alreadyRecorded) {
+                $service->logError([
+                    'level' => $levelName,
+                    'message' => $redactedMessage,
+                    'file' => $file,
+                    'line' => $line,
+                    'url' => $url,
+                    'method' => $method,
+                    'user_id' => $userId,
+                    'tenant_id' => $tenantId,
+                    'ip' => $ip,
+                    'user_agent' => $userAgent,
+                    'context' => $record->context,
+                    'stack_trace' => $trace,
+                ]);
+            }
 
             if (! $this->enabled || trim($this->webhookUrl) === '') {
                 return;
@@ -133,7 +137,8 @@ class DiscordLogger extends AbstractProcessingHandler
             $occurrenceCount = (int) Cache::get($dedupeKey, 0) + 1;
             Cache::put($dedupeKey, $occurrenceCount, now()->addMinutes(5));
 
-            if (! $bypassRateLimit && $occurrenceCount > 1) {
+            // Send on first occurrence and every 10th repeat within the window
+            if (! $bypassRateLimit && $occurrenceCount > 1 && $occurrenceCount % 10 !== 0) {
                 return;
             }
 

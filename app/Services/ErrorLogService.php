@@ -10,10 +10,39 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
+use WeakMap;
 
 class ErrorLogService
 {
     public const CACHE_STATS_KEY = 'superadmin:error_logs:stats';
+
+    /** @var WeakMap<Throwable, true>|null */
+    private static ?WeakMap $recordedExceptions = null;
+
+    /**
+     * Marks an exception as already persisted by the exception handler so the
+     * Discord log channel does not create a second DB row for the same throwable.
+     */
+    public function markExceptionRecorded(Throwable $e): void
+    {
+        self::$recordedExceptions ??= new WeakMap;
+        self::$recordedExceptions[$e] = true;
+    }
+
+    public function wasExceptionRecorded(Throwable $e): bool
+    {
+        return self::$recordedExceptions !== null && isset(self::$recordedExceptions[$e]);
+    }
+
+    public function relativePath(string $fullPath): string
+    {
+        $normalizedFull = str_replace('\\', '/', $fullPath);
+        $normalizedBase = rtrim(str_replace('\\', '/', base_path()), '/').'/';
+
+        return str_starts_with($normalizedFull, $normalizedBase)
+            ? substr($normalizedFull, strlen($normalizedBase))
+            : $normalizedFull;
+    }
 
     /** @var list<string> */
     private const SENSITIVE_KEYS = [
@@ -45,7 +74,7 @@ class ErrorLogService
             }
 
             $message = $this->redactString((string) ($data['message'] ?? 'Unknown error'));
-            $file = isset($data['file']) && $data['file'] !== '' ? Str::limit((string) $data['file'], 500, '') : null;
+            $file = isset($data['file']) && $data['file'] !== '' ? Str::limit($this->relativePath((string) $data['file']), 500, '') : null;
             $line = isset($data['line']) ? (int) $data['line'] : null;
             $url = isset($data['url']) && $data['url'] !== '' ? Str::limit($this->redactString((string) $data['url']), 500, '') : null;
             $fingerprint = md5($message.'|'.($file ?? '').'|'.($line ?? '').'|'.($url ?? ''));
@@ -205,7 +234,7 @@ class ErrorLogService
     public function redactString(string $text): string
     {
         // Redact Paystack live/test keys
-        $text = (string) preg_replace('/\b(sk|pk)_(live|test)_[A-Za-z0-9]{8,}\b/', '[REDACTED_KEY]', $text);
+        $text = (string) preg_replace('/\b(sk|pk)_(live|test)_[A-Za-z0-9]+/', '[REDACTED_KEY]', $text);
         // Redact Bearer / Authorization headers
         $text = (string) preg_replace('/(Authorization\s*[:=]\s*Bearer\s+)[A-Za-z0-9\-\._~\+\/]+=*/i', '$1[REDACTED]', $text);
         $text = (string) preg_replace('/\bBearer\s+[A-Za-z0-9\-\._~\+\/]{12,}=*/i', 'Bearer [REDACTED]', $text);

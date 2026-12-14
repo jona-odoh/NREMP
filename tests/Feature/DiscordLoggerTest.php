@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\ErrorLog;
+use App\Scopes\TenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -72,5 +74,55 @@ test('DiscordLogger does not throw when webhook URL is empty or Discord returns 
     ]);
 
     expect(fn () => Log::channel('discord')->error('Error when Discord returns 500'))->not->toThrow(Throwable::class);
+    Http::assertSentCount(1);
+});
+
+test('redaction strips short sk_live keys and Authorization Bearer tokens from Discord payload and DB row', function () {
+    Config::set('logging.channels.discord.webhook_url', 'https://discord.com/api/webhooks/123/redact');
+    Config::set('logging.channels.discord.enabled', true);
+    Http::fake(['discord.com/*' => Http::response([], 204)]);
+
+    Log::channel('discord')->error('test password=secret123 sk_live_abc Authorization: Bearer xyz');
+
+    Http::assertSent(function (Request $request): bool {
+        $body = (string) json_encode($request->data());
+
+        return ! str_contains($body, 'secret123')
+            && ! str_contains($body, 'sk_live_abc')
+            && ! str_contains($body, 'Bearer xyz');
+    });
+
+    $row = ErrorLog::withoutGlobalScope(TenantScope::class)->latest('id')->firstOrFail();
+    $stored = $row->message.json_encode($row->context);
+    expect($stored)->not->toContain('secret123')
+        ->and($stored)->not->toContain('sk_live_abc')
+        ->and($stored)->not->toContain('Bearer xyz');
+});
+
+test('same error 3 times creates 1 DB row with occurrence_count 3 and sends 1 Discord message', function () {
+    Config::set('logging.channels.discord.webhook_url', 'https://discord.com/api/webhooks/123/dedupe');
+    Config::set('logging.channels.discord.enabled', true);
+    Http::fake(['discord.com/*' => Http::response([], 204)]);
+
+    for ($i = 0; $i < 3; $i++) {
+        Log::channel('discord')->error('Repeated dedupe verification error', ['file' => 'app/Services/X.php', 'line' => 10]);
+    }
+
+    Http::assertSentCount(1);
+    $rows = ErrorLog::withoutGlobalScope(TenantScope::class)->get();
+    expect($rows)->toHaveCount(1)
+        ->and($rows->first()->occurrence_count)->toBe(3);
+});
+
+test('reported exception creates exactly 1 DB row (no double-recording between handler and log channel)', function () {
+    Config::set('logging.channels.discord.webhook_url', 'https://discord.com/api/webhooks/123/report');
+    Config::set('logging.channels.stack.channels', ['single', 'discord']);
+    Http::fake(['discord.com/*' => Http::response([], 204)]);
+
+    report(new RuntimeException('Single-row exception verification'));
+
+    $rows = ErrorLog::withoutGlobalScope(TenantScope::class)->get();
+    expect($rows)->toHaveCount(1)
+        ->and($rows->first()->occurrence_count)->toBe(1);
     Http::assertSentCount(1);
 });

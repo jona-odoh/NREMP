@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 class SendDiscordErrorWebhook implements ShouldQueue
@@ -36,15 +37,56 @@ class SendDiscordErrorWebhook implements ShouldQueue
         }
 
         try {
-            $response = Http::timeout($this->timeoutSeconds)->post($this->webhookUrl, $this->payload);
+            $request = Http::timeout($this->timeoutSeconds);
+
+            $options = $this->resolveTlsOptions();
+            if ($options !== []) {
+                $request = $request->withOptions($options);
+            }
+
+            $response = $request->post($this->webhookUrl, $this->payload);
             if (! $response->successful()) {
                 Log::channel('single')->warning('Discord webhook returned non-2xx status.', [
                     'status' => $response->status(),
                 ]);
             }
         } catch (Throwable $e) {
-            // Log to file only — never throw or retry to avoid infinite loops
-            Log::channel('single')->warning('Discord webhook dispatch failed: '.$e->getMessage());
+            // Log to file only (with webhook URL redacted) — never throw or retry
+            $safeMessage = Str::replace($this->webhookUrl, '[REDACTED_WEBHOOK_URL]', $e->getMessage());
+            Log::channel('single')->warning('Discord webhook dispatch failed: '.$safeMessage);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function resolveTlsOptions(): array
+    {
+        if (ini_get('curl.cainfo') || ini_get('openssl.cafile')) {
+            return [];
+        }
+
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
+            return [
+                'curl' => [
+                    CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA,
+                ],
+            ];
+        }
+
+        $candidates = [
+            'C:/Program Files/Git/mingw64/etc/ssl/certs/ca-bundle.crt',
+            'C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt',
+            'C:/xampp/php/extras/ssl/cacert.pem',
+            'C:/xampp/apache/bin/curl-ca-bundle.crt',
+        ];
+
+        foreach ($candidates as $path) {
+            if (is_file($path)) {
+                return ['verify' => $path];
+            }
+        }
+
+        return [];
     }
 }
