@@ -1,6 +1,6 @@
 <x-public-layout
-    title="News and Insights — REMP v2.0"
-    description="Updates, methodology notes, and field lessons from Nigeria's National Rural Electrification Needs Assessment and Planning Platform."
+    title="News and Insights â€” Rural Electrification Decision Support System"
+    description="Updates, methodology notes, and field lessons from Nigeria's Rural Electrification Decision Support System."
     :showRssLink="true"
 >
     <!-- Hero -->
@@ -63,7 +63,7 @@
                             <div class="flex aspect-[16/10] w-full flex-col justify-between rounded-2xl border border-border bg-surface p-8 dark:border-night-800 dark:bg-night-900">
                                 <p class="text-xs font-semibold text-power-800 dark:text-power-100">Featured Briefing</p>
                                 <p class="font-display text-2xl font-bold text-night-900 dark:text-white">{{ $featured->title }}</p>
-                                <p class="text-xs text-muted">REMP v2.0 Publication</p>
+                                <p class="text-xs text-muted">Rural Electrification Decision Support System Publication</p>
                             </div>
                         @endif
                     </div>
@@ -79,7 +79,7 @@
                         </h2>
                         <p class="text-base leading-relaxed text-muted">{{ $featured->excerpt }}</p>
                         <p class="text-xs text-muted">
-                            By {{ $featured->author->name ?? 'REMP Editorial' }}, {{ $featured->published_at?->format('j F Y') }}
+                            By {{ $featured->author->name ?? 'Editorial Desk' }}, {{ $featured->published_at?->format('j F Y') }}
                         </p>
                         <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
                             <a
@@ -139,7 +139,7 @@
                                 </h2>
                                 <p class="text-sm leading-relaxed text-muted">{{ $post->excerpt }}</p>
                                 <p class="pt-1 text-xs text-muted">
-                                    By {{ $post->author->name ?? 'REMP Editorial' }}, {{ $post->published_at?->format('j F Y') }}
+                                    By {{ $post->author->name ?? 'Editorial Desk' }}, {{ $post->published_at?->format('j F Y') }}
                                 </p>
                             </div>
                         </article>

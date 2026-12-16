@@ -1,32 +1,25 @@
 <?php
 
-use App\Services\SubscriptionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 
 uses(RefreshDatabase::class);
 
-test('rebuilt landing page renders all REMP sections cleanly with zero Skilline copy, licensed images only, and zero raw hex in Blade', function () {
-    app(SubscriptionService::class)->seedDefaultPlans();
-
+test('rebuilt landing page renders all Rural Electrification Decision Support System sections cleanly with zero Skilline copy, licensed images only, and zero raw hex in Blade', function () {
     $response = $this->get('/');
 
     $response->assertOk()
         ->assertSee('Every community, every State, one plan for power')
-        ->assertSee('Start Free Trial')
+        ->assertSee('Rural Electrification Decision Support System')
+        ->assertSee('Request a Demo')
         ->assertSee('Piloted in Kogi')
         ->assertSee('Okene')
-        ->assertSee('500,000')
-        ->assertSee('Do I need a card for the trial?')
-        ->assertSee('Pricing')
         ->assertSee('Terms')
         ->assertSee('Privacy')
         ->assertSee('API Docs')
         ->assertDontSee('Skilline', false)
-        ->assertDontSee('skil', false)
-        ->assertDontSee('mhaecal', false)
-        ->assertDontSee('Student', false)
-        ->assertDontSee('Teacher', false)
+        ->assertDontSee('Start Free Trial', false)
+        ->assertDontSee('250,000', false)
         ->assertDontSee('href="#"', false);
 
     // Ensure landing.blade.php uses design tokens only — zero raw 6-digit hex colors

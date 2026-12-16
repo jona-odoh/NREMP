@@ -20,7 +20,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Electrification Recommendations — REMP')]
+#[Title('Electrification Recommendations — Rural Electrification Decision Support System')]
 class RecommendationList extends Component
 {
     use WithPagination;

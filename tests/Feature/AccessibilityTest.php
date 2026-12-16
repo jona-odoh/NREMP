@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('public pages include required landmarks, lang attribute, skip link, and exactly one H1 heading', function () {
-    $pages = ['/', '/how-it-works', '/features', '/pricing', '/contact', '/terms', '/privacy', '/cookies', '/refund-policy'];
+    $pages = ['/', '/how-it-works', '/features', '/blog', '/contact', '/terms', '/privacy', '/cookies', '/refund-policy'];
 
     foreach ($pages as $uri) {
         $html = (string) $this->get($uri)->assertOk()->getContent();

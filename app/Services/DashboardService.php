@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\AssessmentStatus;
 use App\Enums\RecommendationStatus;
-use App\Enums\ReportStatus;
 use App\Enums\VisitStatus;
 use App\Models\Assessment;
 use App\Models\Community;
@@ -14,7 +13,6 @@ use App\Models\FieldVisit;
 use App\Models\Lga;
 use App\Models\PrioritisationEntry;
 use App\Models\PrioritisationRun;
-use App\Models\PublicReport;
 use App\Models\Recommendation;
 use App\Models\State;
 use App\Models\User;
@@ -52,13 +50,13 @@ class DashboardService
             ->groupBy('state_id')
             ->pluck('total', 'state_id');
 
-        // 2. Reports counts by state (with period filter)
-        $reportQuery = PublicReport::withoutGlobalScope(TenantScope::class);
+        // 2. Field visit counts by state (with period filter)
+        $reportQuery = FieldVisit::withoutGlobalScope(TenantScope::class);
         if ($since !== null) {
             $reportQuery->where('created_at', '>=', $since);
         }
         $reportsByState = $reportQuery
-            ->selectRaw("state_id, COUNT(*) as total, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
+            ->selectRaw("state_id, COUNT(*) as total, SUM(CASE WHEN visit_status = 'submitted' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN visit_status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
             ->groupBy('state_id')
             ->get()
             ->keyBy('state_id');
@@ -225,12 +223,12 @@ class DashboardService
             ->groupBy('lga_id')
             ->pluck('total', 'lga_id');
 
-        $reportQuery = PublicReport::withoutGlobalScope(TenantScope::class)->where('state_id', $stateId);
+        $reportQuery = FieldVisit::withoutGlobalScope(TenantScope::class)->where('state_id', $stateId);
         if ($since !== null) {
             $reportQuery->where('created_at', '>=', $since);
         }
         $reportsByLga = $reportQuery
-            ->selectRaw("lga_id, COUNT(*) as total, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
+            ->selectRaw("lga_id, COUNT(*) as total, SUM(CASE WHEN visit_status = 'submitted' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN visit_status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
             ->groupBy('lga_id')
             ->get()
             ->keyBy('lga_id');
@@ -405,12 +403,12 @@ class DashboardService
             ->groupBy('ward_id')
             ->pluck('total', 'ward_id');
 
-        $reportQuery = PublicReport::withoutGlobalScope(TenantScope::class)->where('lga_id', $lgaId);
+        $reportQuery = FieldVisit::withoutGlobalScope(TenantScope::class)->where('lga_id', $lgaId);
         if ($since !== null) {
             $reportQuery->where('created_at', '>=', $since);
         }
         $reportsByWard = (clone $reportQuery)
-            ->selectRaw("ward_id, COUNT(*) as total, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
+            ->selectRaw("ward_id, COUNT(*) as total, SUM(CASE WHEN visit_status = 'submitted' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN visit_status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
             ->groupBy('ward_id')
             ->get()
             ->keyBy('ward_id');
@@ -467,18 +465,18 @@ class DashboardService
             ];
         }
 
-        $pendingQueue = PublicReport::withoutGlobalScope(TenantScope::class)
+        $pendingQueue = FieldVisit::withoutGlobalScope(TenantScope::class)
             ->with('community:id,name')
             ->where('lga_id', $lgaId)
-            ->where('status', ReportStatus::Pending->value)
+            ->where('visit_status', VisitStatus::Submitted->value)
             ->latest('id')
             ->limit(10)
             ->get()
-            ->map(static fn (PublicReport $r): array => [
-                'id' => $r->id,
-                'tracking_code' => $r->tracking_code,
-                'community' => $r->community->name ?? $r->community_name ?? 'Unspecified',
-                'created_at' => $r->created_at?->format('Y-m-d') ?? '',
+            ->map(static fn (FieldVisit $v): array => [
+                'id' => $v->id,
+                'tracking_code' => 'FV-'.$v->id,
+                'community' => $v->community->name ?? 'Unspecified',
+                'created_at' => $v->created_at?->format('Y-m-d') ?? '',
             ])
             ->all();
 
@@ -487,12 +485,12 @@ class DashboardService
             ->latest('id')
             ->limit(10)
             ->get()
-            ->map(static fn (PublicReport $r): array => [
-                'id' => $r->id,
-                'tracking_code' => $r->tracking_code,
-                'community' => $r->community->name ?? $r->community_name ?? 'Unspecified',
-                'status' => $r->status->value,
-                'created_at' => $r->created_at?->format('Y-m-d') ?? '',
+            ->map(static fn (FieldVisit $v): array => [
+                'id' => $v->id,
+                'tracking_code' => 'FV-'.$v->id,
+                'community' => $v->community->name ?? 'Unspecified',
+                'status' => $v->visit_status->value,
+                'created_at' => $v->created_at?->format('Y-m-d') ?? '',
             ])
             ->all();
 
@@ -633,9 +631,9 @@ class DashboardService
             ->groupBy('state_id')
             ->pluck('total', 'state_id');
 
-        $reportRows = PublicReport::withoutGlobalScope(TenantScope::class)
+        $reportRows = FieldVisit::withoutGlobalScope(TenantScope::class)
             ->whereIn('state_id', $ids)
-            ->selectRaw("state_id, COUNT(*) as total, SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
+            ->selectRaw("state_id, COUNT(*) as total, SUM(CASE WHEN visit_status = 'submitted' THEN 1 ELSE 0 END) as pending_cnt, SUM(CASE WHEN visit_status = 'verified' THEN 1 ELSE 0 END) as verified_cnt")
             ->groupBy('state_id')
             ->get()
             ->keyBy('state_id');
@@ -744,9 +742,9 @@ class DashboardService
             return ['pending_reports' => (int) ($cached['pending_reports'] ?? 0)];
         }
 
-        $count = PublicReport::withoutGlobalScope(TenantScope::class)
+        $count = FieldVisit::withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-            ->where('status', ReportStatus::Pending->value)
+            ->where('visit_status', VisitStatus::Submitted->value)
             ->count();
 
         $payload = ['pending_reports' => $count];
@@ -787,15 +785,15 @@ class DashboardService
             $months[$m] = ['reports' => 0, 'verified' => 0, 'assessed' => 0];
         }
 
-        $reports = PublicReport::withoutGlobalScope(TenantScope::class)
+        $visits = FieldVisit::withoutGlobalScope(TenantScope::class)
             ->where('created_at', '>=', $start)
-            ->get(['created_at', 'status']);
+            ->get(['created_at', 'visit_status']);
 
-        foreach ($reports as $r) {
-            $key = $r->created_at?->format('Y-m');
+        foreach ($visits as $v) {
+            $key = $v->created_at?->format('Y-m');
             if ($key !== null && isset($months[$key])) {
                 $months[$key]['reports']++;
-                if ($r->status === ReportStatus::Verified) {
+                if ($v->visit_status === VisitStatus::Verified) {
                     $months[$key]['verified']++;
                 }
             }

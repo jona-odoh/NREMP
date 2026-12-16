@@ -22,7 +22,7 @@ abstract class RempNotification extends Notification implements ShouldQueue
 
     public function actionLabel(): string
     {
-        return 'Open in REMP';
+        return 'Open in the System';
     }
 
     /**
@@ -48,11 +48,11 @@ abstract class RempNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('[REMP v2.0] '.$this->title())
+            ->subject('[Rural Electrification Decision Support System] '.$this->title())
             ->greeting('Hello,')
             ->line($this->body())
             ->action($this->actionLabel(), url($this->actionUrl()))
-            ->line('National Rural Electrification Needs Assessment & Planning Platform (REMP v2.0).');
+            ->line('Rural Electrification Decision Support System.');
     }
 
     /**

@@ -17,7 +17,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 #[Layout('layouts.app')]
-#[Title('Bulk Field Import — REMP')]
+#[Title('Bulk Field Import — Rural Electrification Decision Support System')]
 class BulkImport extends Component
 {
     use WithFileUploads;

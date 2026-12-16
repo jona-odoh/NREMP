@@ -25,7 +25,7 @@ class ContactFormSubmitted extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "[REMP Contact] {$this->organisation} — {$this->senderName}",
+            subject: "[Contact] {$this->organisation} â€” {$this->senderName}",
             replyTo: [$this->senderEmail],
         );
     }

@@ -16,7 +16,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Generate Recommendation — REMP')]
+#[Title('Generate Recommendation — Rural Electrification Decision Support System')]
 class GenerateRecommendation extends Component
 {
     public int $step = 1;
@@ -92,13 +92,13 @@ class GenerateRecommendation extends Component
             ->get();
 
         $selectedAssessment = $this->assessment_id !== null
-            ? Assessment::query()->with(['community', 'lga', 'fieldVisit', 'publicReport', 'institutions'])->find($this->assessment_id)
+            ? Assessment::query()->with(['community', 'lga', 'fieldVisit', 'institutions'])->find($this->assessment_id)
             : null;
 
         $preview = null;
         if ($selectedAssessment !== null) {
             $override = $this->override_solution_type !== '' ? SolutionType::tryFrom($this->override_solution_type) : null;
-            $preview = $service->evaluate($selectedAssessment, $selectedAssessment->fieldVisit, $selectedAssessment->publicReport, $override);
+            $preview = $service->evaluate($selectedAssessment, $selectedAssessment->fieldVisit, null, $override);
         }
 
         return view('livewire.recommendation.generate-recommendation', [

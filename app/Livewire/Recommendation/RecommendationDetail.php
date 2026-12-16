@@ -14,7 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Recommendation & Cost Estimate — REMP')]
+#[Title('Recommendation & Cost Estimate — Rural Electrification Decision Support System')]
 class RecommendationDetail extends Component
 {
     public Recommendation $recommendation;
@@ -62,13 +62,13 @@ class RecommendationDetail extends Component
     public function exportPdfStub(): void
     {
         // Step 6 stub: full PDF dossier ships in Step 7.
-        Log::info('REMP recommendation & cost PDF export requested (Step 6 stub).', [
+        Log::info('Recommendation & cost PDF export requested (Step 6 stub).', [
             'recommendation_id' => $this->recommendation->id,
             'tenant_id' => $this->recommendation->tenant_id,
             'user_id' => Auth::id(),
         ]);
 
-        session()->flash('status', 'PDF export logged (stub — full PDF dossier ships in Step 7).');
+        session()->flash('status', 'PDF export logged (stub â€” full PDF dossier ships in Step 7).');
     }
 
     public function render(TenantContext $tenantContext): View

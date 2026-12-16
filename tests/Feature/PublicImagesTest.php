@@ -21,7 +21,7 @@ test('public pages use at most 5 licensed Unsplash or Pexels images with descrip
         }
 
         if (count($matches[0]) > 0) {
-            expect((string) $html)->toContain('Illustrative photo — not a REMP project site');
+            expect((string) $html)->toContain('Illustrative photo — not a project site');
         }
     }
 

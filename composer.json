@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Rural Electrification Decision Support System (REDSS) — National rural electrification needs assessment, demand modelling, and investment planning platform.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {

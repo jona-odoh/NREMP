@@ -1,5 +1,5 @@
 <div style="font-family: Inter, Arial, sans-serif; color: #0B1F2A; line-height: 1.5;">
-    <h2 style="color: #0E4A3A;">New REMP Contact Inquiry</h2>
+    <h2 style="color: #0E4A3A;">New Contact Inquiry</h2>
     <p><strong>Name:</strong> {{ $senderName }}</p>
     <p><strong>Email:</strong> {{ $senderEmail }}</p>
     <p><strong>Organisation:</strong> {{ $organisation }}</p>

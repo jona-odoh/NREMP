@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'REMP'),
+    'name' => env('APP_NAME', 'Rural Electrification Decision Support System'),
 
     'domain' => env('APP_DOMAIN', 'remp.com.ng'),
 

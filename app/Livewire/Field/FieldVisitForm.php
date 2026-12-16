@@ -3,7 +3,6 @@
 namespace App\Livewire\Field;
 
 use App\Actions\CreateFieldVisit;
-use App\Actions\FindReportByTrackingCode;
 use App\Actions\SyncFieldDraft;
 use App\Enums\AccessRoadType;
 use App\Enums\SecurityStatus;
@@ -31,7 +30,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 #[Layout('layouts.app')]
-#[Title('Field Visit Form — REMP')]
+#[Title('Field Visit Form — Rural Electrification Decision Support System')]
 class FieldVisitForm extends Component
 {
     use WithFileUploads;
@@ -164,27 +163,6 @@ class FieldVisitForm extends Component
                 $this->notes = (string) ($payload['notes'] ?? '');
             }
         }
-    }
-
-    public function linkReportByCode(FindReportByTrackingCode $finder): void
-    {
-        if (trim($this->reportSearchCode) === '') {
-            return;
-        }
-
-        $report = $finder->execute($this->reportSearchCode);
-        if ($report === null) {
-            $this->addError('reportSearchCode', 'No report found matching that tracking code in this tenant.');
-
-            return;
-        }
-
-        $this->public_report_id = $report->id;
-        $this->state_id = $report->state_id;
-        $this->lga_id = $report->lga_id;
-        $this->ward_id = $report->ward_id;
-        $this->community_id = $report->community_id;
-        $this->linkedReportSummary = "Linked: {$report->tracking_code} ({$report->resolvedCommunityName()})";
     }
 
     public function updatedStateId(): void

@@ -74,12 +74,4 @@ class FieldDraft extends Model
     {
         return $this->belongsTo(Community::class);
     }
-
-    /**
-     * @return BelongsTo<PublicReport, $this>
-     */
-    public function publicReport(): BelongsTo
-    {
-        return $this->belongsTo(PublicReport::class);
-    }
 }

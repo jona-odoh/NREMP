@@ -2,11 +2,11 @@
 
 use App\Enums\AssessmentStatus;
 use App\Enums\FrdLevel;
-use App\Enums\ReportStatus;
+use App\Enums\VisitStatus;
 use App\Models\Assessment;
 use App\Models\Community;
+use App\Models\FieldVisit;
 use App\Models\Lga;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\Tenant;
 use App\Models\User;
@@ -41,14 +41,14 @@ it('derives FRD levels in GisService::getFrdForCommunity from real assessments w
     expect($gis->getFrdForCommunity($c1))
         ->toMatchArray(['level' => 'unassessed', 'ring' => 'none']);
 
-    // 2. Pending report only -> unverified dashed
+    // 2. Submitted field visit only -> unverified dashed
     $c2 = Community::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
         'name' => 'Pending Village', 'slug' => 'pending-village',
     ]);
-    PublicReport::factory()->create([
+    FieldVisit::factory()->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'community_id' => $c2->id, 'status' => ReportStatus::Pending,
+        'community_id' => $c2->id, 'collector_id' => $assessor->id, 'visit_status' => VisitStatus::Submitted,
     ]);
     expect($gis->getFrdForCommunity($c2))
         ->toMatchArray(['level' => 'unverified', 'ring' => 'dashed']);

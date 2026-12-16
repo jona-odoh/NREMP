@@ -15,7 +15,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Cost Templates — REMP')]
+#[Title('Cost Templates — Rural Electrification Decision Support System')]
 class CostTemplates extends Component
 {
     public string $name = '';

@@ -9,7 +9,6 @@ use App\Services\GeographyLookupService;
 use App\Services\GisService;
 use App\Services\PartnerApiService;
 use App\Services\PaymentService;
-use App\Services\SmsReportingService;
 use App\Services\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -171,31 +170,7 @@ Route::prefix('geography')
         })->name('api.geography.communities');
     });
 
-// Inbound SMS Reporting Webhook Stub (Step 2)
-Route::post('/v1/sms/inbound', function (Request $request, SmsReportingService $smsService): JsonResponse {
-    $expectedToken = (string) config('services.sms.webhook_token', '');
-    $providedToken = (string) ($request->header('X-SMS-Token') ?? $request->bearerToken() ?? '');
-
-    $authenticatedViaSanctum = auth('sanctum')->check();
-    $tokenValid = $expectedToken !== '' && hash_equals($expectedToken, $providedToken);
-
-    if (! $authenticatedViaSanctum && ! $tokenValid) {
-        return response()->json([
-            'success' => false,
-            'tracking_code' => null,
-            'message' => 'Unauthorized SMS webhook token.',
-        ], 401);
-    }
-
-    $validated = $request->validate([
-        'from' => ['required', 'string', 'max:40'],
-        'message' => ['required', 'string', 'max:1000'],
-    ]);
-
-    $result = $smsService->parseSmsReport($validated['message'], $validated['from']);
-
-    return response()->json($result, $result['success'] ? 201 : 422);
-})->middleware('throttle:100,60')->name('api.v1.sms.inbound');
+// Public Reporting / SMS Inbound removed — data collected by authorised field teams only.
 
 // Field Offline Drafts Sync API (Step 3 — Sanctum Auth + Tenant Scoped)
 Route::prefix('v1/field/drafts')

@@ -1,6 +1,6 @@
 <x-public-layout
-    :title="'Search results for ' . $query . ' — REMP v2.0'"
-    description="Search published REMP v2.0 news and rural electrification insights."
+    :title="'Search results for ' . $query . ' â€” Rural Electrification Decision Support System'"
+    description="Search published Rural Electrification Decision Support System news and rural electrification insights."
     :showRssLink="true"
 >
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
@@ -38,7 +38,7 @@
                     </article>
                 @empty
                     <div class="space-y-2 py-8">
-                        <p class="text-base text-muted">No articles found — try another term.</p>
+                        <p class="text-base text-muted">No articles found â€” try another term.</p>
                         <a href="{{ route('blog.index') }}" class="text-sm font-semibold text-power-800 underline dark:text-power-100">Browse all articles</a>
                     </div>
                 @endforelse

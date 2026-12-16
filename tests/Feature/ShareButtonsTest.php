@@ -19,7 +19,7 @@ test('single blog post renders all 6 accessible share buttons with rel="noopener
 
     app(BlogSeeder::class)->run();
 
-    $html = (string) $this->get('/blog/remp-launches-national-rural-electrification-planning-platform')
+    $html = (string) $this->get('/blog/national-rural-electrification-decision-support-system-launches')
         ->assertOk()
         ->getContent();
 

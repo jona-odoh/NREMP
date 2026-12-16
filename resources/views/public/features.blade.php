@@ -1,6 +1,10 @@
+@php
+    $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
+@endphp
+
 <x-public-layout
-    title="Features — REMP v2.0 Rural Electrification Platform"
-    description="Public reporting, field verification, GIS mapping, FRD assessment, CAPEX costing, prioritisation, investment plans, notifications, and Partner API."
+    title="Features — Rural Electrification Decision Support System"
+    description="Field collection, verification, GIS mapping, FRD assessment, CAPEX costing, prioritisation, investment plans, notifications, and Partner API."
 >
     <!-- Hero (Split text + licensed image) -->
     <section
@@ -10,29 +14,29 @@
         <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
             <div class="space-y-6">
                 <p class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
-                    Platform features
+                    System features
                 </p>
                 <h1 class="font-display text-4xl font-bold leading-tight text-night-900 dark:text-white sm:text-5xl">
                     Everything a State needs to plan power
                 </h1>
                 <p class="text-base leading-relaxed text-muted sm:text-lg">
-                    REMP unifies citizen intake, field verification, demand calculation, engineering costing, and budget-capped investment planning in one multi-tenant workspace.
+                    The Rural Electrification Decision Support System unifies field data collection, verification, demand calculation, engineering costing, and budget-capped investment planning in one multi-tenant workspace.
                 </p>
                 <div class="flex flex-wrap gap-4">
                     <a
-                        href="{{ route('onboarding.register') }}"
+                        href="{{ $demoUrl }}"
                         class="inline-flex items-center gap-2 rounded-button bg-power-800 px-5 py-3 text-base font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600"
                     >
-                        <span>Start Free Trial</span>
+                        <span>Request a Demo</span>
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
                     </a>
                     <a
-                        href="{{ route('pricing') }}"
+                        href="{{ route('contact') }}"
                         class="inline-flex items-center rounded-button border border-border bg-white px-5 py-3 text-base font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white"
                     >
-                        Compare Plans
+                        Contact Us
                     </a>
                 </div>
             </div>
@@ -49,29 +53,29 @@
                     class="w-full aspect-[4/3] rounded-2xl object-cover"
                 >
                 <div x-show="failed" x-cloak class="rounded-2xl border border-border bg-card p-6 space-y-2 dark:border-night-800 dark:bg-night-900">
-                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Nine Integrated Modules</p>
-                    <p class="text-sm text-muted">Reporting, Verification, GIS, Assessment, Costing, Prioritisation, Plans, Notifications, and Partner API.</p>
+                    <p class="font-display text-base font-bold text-night-900 dark:text-white">Integrated Planning Modules</p>
+                    <p class="text-sm text-muted">Field Collection, Verification, GIS, Assessment, Costing, Prioritisation, Investment Plans, Notifications, and Partner API.</p>
                 </div>
-                <figcaption class="text-xs text-muted">Illustrative photo — not a REMP project site</figcaption>
+                <figcaption class="text-xs text-muted">Illustrative photo — not a project site</figcaption>
             </figure>
         </div>
     </section>
 
-    <!-- Alternating Feature Sections (Mixed layout, no 9-card grid) -->
+    <!-- Alternating Feature Sections -->
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
-            <!-- Block 1: Intake & Verification (Visual left, text right) -->
+            <!-- Block 1: Field Collection, Verification & GIS -->
             <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class="rounded-2xl border border-border bg-card p-6 space-y-4 dark:border-night-800 dark:bg-night-900">
-                    <h3 class="font-display text-base font-bold text-night-900 dark:text-white">Intake and Field Controls</h3>
+                    <h3 class="font-display text-base font-bold text-night-900 dark:text-white">Field Operations and GIS</h3>
                     <dl class="space-y-3 text-sm">
                         <div class="flex justify-between gap-4 border-b border-border pb-2 dark:border-night-800">
-                            <dt class="text-muted">Public Reporting</dt>
-                            <dd class="font-semibold text-ink dark:text-white">NG-STATE-YEAR-NNNNNN</dd>
+                            <dt class="text-muted">Field Collection</dt>
+                            <dd class="font-semibold text-ink dark:text-white">Offline drafts + Excel bulk import</dd>
                         </div>
                         <div class="flex justify-between gap-4 border-b border-border pb-2 dark:border-night-800">
-                            <dt class="text-muted">Field Verification</dt>
-                            <dd class="font-semibold text-ink dark:text-white">LGA-scoped + offline drafts</dd>
+                            <dt class="text-muted">Verification Queue</dt>
+                            <dd class="font-semibold text-ink dark:text-white">Strict LGA assignment scoping</dd>
                         </div>
                         <div class="flex justify-between gap-4">
                             <dt class="text-muted">National GIS Map</dt>
@@ -81,22 +85,22 @@
                 </div>
 
                 <div class="space-y-4">
-                    <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Public Reporting, Field Verification, and National GIS</h2>
+                    <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Field Data Collection, Verification, and National GIS</h2>
                     <p class="text-sm leading-relaxed text-muted">
-                        Capture community electricity needs via mobile web or SMS, deduplicate matching reports within 24 hours, and route them to assigned LGA officers and field collectors.
+                        Authorised field teams capture community household counts, public facilities, terrain, and grid distance offline or online, then submit visits to assigned LGA officers for verification.
                     </p>
                     <ul class="list-disc pl-5 space-y-2 text-sm text-ink dark:text-white">
-                        <li>Nigeria GPS bounds validation with optional reverse-geocode State suggestions.</li>
-                        <li>Offline localStorage field visit drafts synced over Sanctum plus Excel bulk import.</li>
+                        <li>Nigeria GPS bounds validation with offline browser storage synced over Sanctum.</li>
+                        <li>Bulk Excel import for field teams returning from multi-ward deployments.</li>
                         <li>Viewport-capped Leaflet MarkerCluster map scaling across 37 States and 774 LGAs.</li>
                     </ul>
                     <div class="pt-2">
-                        <a href="{{ route('public.report') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Open Public Report Form</a>
+                        <a href="{{ route('how-it-works') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">See How It Works</a>
                     </div>
                 </div>
             </div>
 
-            <!-- Block 2: Engineering & Costing (Text left, visual right) -->
+            <!-- Block 2: Engineering & Costing -->
             <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class="space-y-4">
                     <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Energy Assessment, Rule-Based Recommendation, and Costing</h2>
@@ -108,9 +112,6 @@
                         <li>Six electrification solutions sized for system kW, battery kWh, and panel counts.</li>
                         <li>Nine CAPEX line items with terrain, distance, security multipliers, inflation index, and 5% contingency.</li>
                     </ul>
-                    <div class="pt-2">
-                        <a href="{{ route('how-it-works') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Review Calculation Workflow</a>
-                    </div>
                 </div>
 
                 <div class="rounded-2xl border border-border bg-card p-6 space-y-4 dark:border-night-800 dark:bg-night-900">
@@ -132,7 +133,7 @@
                 </div>
             </div>
 
-            <!-- Block 3: Prioritisation, Plans, API & Alerts (Visual left, text right) -->
+            <!-- Block 3: Prioritisation, Plans, API & Alerts -->
             <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class="rounded-2xl border border-border bg-card p-6 space-y-4 dark:border-night-800 dark:bg-night-900">
                     <h3 class="font-display text-base font-bold text-night-900 dark:text-white">Planning and Integration</h3>
@@ -159,27 +160,14 @@
                     </p>
                     <ul class="list-disc pl-5 space-y-2 text-sm text-ink dark:text-white">
                         <li>Budget-capped selection with Community Dossier PDFs and Excel/CSV exports.</li>
-                        <li>Read-only Partner API stripping all reporter contact data and rounding partner coordinates to 2 decimals.</li>
-                        <li>Queued email and in-app notifications for report intake, assessments, and subscription reminders.</li>
+                        <li>Read-only Partner API rounding partner coordinates to 2 decimals with zero personal contact data.</li>
+                        <li>Queued email and in-app notifications for field submissions, assessments, and operational updates.</li>
                     </ul>
                     <div class="pt-2">
                         <a href="{{ route('api-docs') }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">Read Partner API Documentation</a>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <hr class="mx-auto max-w-7xl border-border dark:border-night-800">
-
-    <!-- Shared Comparison Table -->
-    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="space-y-2">
-                <h2 class="font-display text-2xl font-bold text-night-900 dark:text-white">Feature Availability by Plan</h2>
-                <p class="text-sm text-muted">Every subscription starts with a 14-day Free Trial.</p>
-            </div>
-            <x-plan-comparison />
         </div>
     </section>
 
@@ -190,14 +178,14 @@
     >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
-                <h2 class="font-display text-2xl font-bold sm:text-4xl">See REMP in action for your State</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Provision a workspace in minutes or request a guided walkthrough with our team.</p>
+                <h2 class="font-display text-2xl font-bold sm:text-4xl">See the System in action for your State</h2>
+                <p class="mx-auto mt-3 max-w-xl text-sm text-white">We negotiate per client — request a walkthrough and tailored proposal for your State or organisation.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('onboarding.register') }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
-                        Start Free Trial
+                    <a href="{{ $demoUrl }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
+                        Request a Demo
                     </a>
                     <a href="{{ route('contact') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800 focus:outline-none focus:ring-2 focus:ring-white">
-                        Contact Team
+                        Talk to Us
                     </a>
                 </div>
             </div>

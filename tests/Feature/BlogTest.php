@@ -14,8 +14,8 @@ uses(RefreshDatabase::class);
 test('public blog index, single post, category, search, RSS feed, and sitemap return published posts and hide drafts', function () {
     $author = User::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => null,
-        'name' => 'REMP Admin',
-        'email' => 'admin@remp.com.ng',
+        'name' => 'System Admin',
+        'email' => 'admin@redss.com.ng',
         'password' => bcrypt('password'),
         'status' => UserStatus::Active,
     ]);
@@ -36,12 +36,12 @@ test('public blog index, single post, category, search, RSS feed, and sitemap re
     $this->get('/blog')
         ->assertOk()
         ->assertSee('News & Insights')
-        ->assertSee('REMP launches national rural electrification planning platform')
+        ->assertSee('Rural Electrification Decision Support System launches for national planning')
         ->assertDontSee('Internal Unpublished Draft Article');
 
-    $this->get('/blog/remp-launches-national-rural-electrification-planning-platform')
+    $this->get('/blog/national-rural-electrification-decision-support-system-launches')
         ->assertOk()
-        ->assertSee('REMP launches national rural electrification planning platform')
+        ->assertSee('Rural Electrification Decision Support System launches for national planning')
         ->assertSee('Share on X')
         ->assertSee('Back to News');
 
@@ -49,19 +49,21 @@ test('public blog index, single post, category, search, RSS feed, and sitemap re
 
     $this->get('/blog/category/energy-insights')
         ->assertOk()
-        ->assertSee('How REMP calculates demand and FRD scores')
+        ->assertSee('How the Rural Electrification Decision Support System calculates demand and FRD scores')
         ->assertDontSee('Kogi pilot: What we learned');
 
     $this->get('/blog/search?q=FRD')
         ->assertOk()
-        ->assertSee('How REMP calculates demand and FRD scores');
+        ->assertSee('How the Rural Electrification Decision Support System calculates demand and FRD scores');
 
     $rss = $this->get('/blog/feed.xml')->assertOk();
     expect((string) $rss->getContent())->toContain('<rss version="2.0">');
-    expect((string) $rss->getContent())->toContain('remp-launches-national-rural-electrification-planning-platform');
+    expect((string) $rss->getContent())->toContain('national-rural-electrification-decision-support-system-launches');
     expect((string) $rss->getContent())->not->toContain('Internal Unpublished Draft Article');
 
     $sitemap = $this->get('/sitemap.xml')->assertOk();
     expect((string) $sitemap->getContent())->toContain('<urlset');
-    expect((string) $sitemap->getContent())->toContain('/blog/how-remp-calculates-demand-and-frd-scores');
+    expect((string) $sitemap->getContent())->toContain('/blog/how-the-system-calculates-demand-and-frd-scores');
+    expect((string) $sitemap->getContent())->not->toContain('/pricing');
+    expect((string) $sitemap->getContent())->not->toContain('/report');
 });

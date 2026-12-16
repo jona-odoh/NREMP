@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <x-page-header
         title="Production Deployment Checklist"
-        subtitle="Live infrastructure and security readiness checks for REMP v2.0."
+        subtitle="Live infrastructure and security readiness checks for Rural Electrification Decision Support System."
         :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Admin'], ['label' => 'Deployment Checklist']]"
     />
 

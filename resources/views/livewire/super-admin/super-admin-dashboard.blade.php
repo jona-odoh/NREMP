@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <x-page-header
-        title="REMP SaaS Platform — Super Admin"
+        title="Rural Electrification Decision Support System — Super Admin"
         subtitle="Platform-wide tenant management, subscription revenue (MRR), and RBAC governance."
         :breadcrumbs="[['label' => 'Super Admin'], ['label' => 'Platform Dashboard']]"
     >

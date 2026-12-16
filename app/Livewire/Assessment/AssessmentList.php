@@ -19,7 +19,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Energy Needs Assessments — REMP')]
+#[Title('Energy Needs Assessments — Rural Electrification Decision Support System')]
 class AssessmentList extends Component
 {
     use WithPagination;

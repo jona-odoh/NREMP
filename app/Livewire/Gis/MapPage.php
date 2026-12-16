@@ -19,7 +19,7 @@ use Livewire\Component;
 
 // Map filter geography data shape: plain arrays with keys id, name (and code for states).
 #[Layout('layouts.app')]
-#[Title('National GIS Map — REMP')]
+#[Title('National GIS Map — Rural Electrification Decision Support System')]
 class MapPage extends Component
 {
     public ?int $state_id = null;

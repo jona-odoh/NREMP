@@ -1,11 +1,14 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Enums\VisitStatus;
+use App\Models\Community;
+use App\Models\FieldVisit;
 use App\Models\Lga;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\Ward;
 use App\Scopes\TenantScope;
 use App\Services\TenantContext;
 use Database\Seeders\RoleSeeder;
@@ -30,27 +33,53 @@ it('scopes verification queue to assigned LGAs for LGA Officer, empty for unassi
     $okene = Lga::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'name' => 'Okene', 'slug' => 'okene',
     ]);
+    $okeneWard = Ward::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'name' => 'Bariki', 'slug' => 'bariki',
+    ]);
+    $okeneComm = Community::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'ward_id' => $okeneWard->id,
+        'name' => 'Okene Visit Village', 'slug' => 'okene-visit-village',
+    ]);
+
     $idah = Lga::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'name' => 'Idah', 'slug' => 'idah',
     ]);
+    $idahWard = Ward::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $idah->id, 'name' => 'Idah Ward', 'slug' => 'idah-ward',
+    ]);
+    $idahComm = Community::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $idah->id, 'ward_id' => $idahWard->id,
+        'name' => 'Idah Visit Village', 'slug' => 'idah-visit-village',
+    ]);
+
     $bida = Lga::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $nigerTenant->id, 'state_id' => $niger->id, 'name' => 'Bida', 'slug' => 'bida',
     ]);
+    $bidaWard = Ward::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $nigerTenant->id, 'state_id' => $niger->id, 'lga_id' => $bida->id, 'name' => 'Bida Ward', 'slug' => 'bida-ward',
+    ]);
+    $bidaComm = Community::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $nigerTenant->id, 'state_id' => $niger->id, 'lga_id' => $bida->id, 'ward_id' => $bidaWard->id,
+        'name' => 'Bida Visit Village', 'slug' => 'bida-visit-village',
+    ]);
 
-    PublicReport::factory()->create([
+    $kogiCollector = User::factory()->create(['tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id]);
+    $nigerCollector = User::factory()->create(['tenant_id' => $nigerTenant->id, 'state_id' => $niger->id]);
+
+    FieldVisit::factory()->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id,
-        'ward_id' => null, 'community_id' => null, 'community_name' => 'Okene Report Village',
-        'tracking_code' => 'NG-KG-2026-000101',
+        'ward_id' => $okeneWard->id, 'community_id' => $okeneComm->id, 'collector_id' => $kogiCollector->id,
+        'visit_status' => VisitStatus::Submitted,
     ]);
-    PublicReport::factory()->create([
+    FieldVisit::factory()->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $idah->id,
-        'ward_id' => null, 'community_id' => null, 'community_name' => 'Idah Report Village',
-        'tracking_code' => 'NG-KG-2026-000102',
+        'ward_id' => $idahWard->id, 'community_id' => $idahComm->id, 'collector_id' => $kogiCollector->id,
+        'visit_status' => VisitStatus::Submitted,
     ]);
-    PublicReport::factory()->create([
+    FieldVisit::factory()->create([
         'tenant_id' => $nigerTenant->id, 'state_id' => $niger->id, 'lga_id' => $bida->id,
-        'ward_id' => null, 'community_id' => null, 'community_name' => 'Bida Report Village',
-        'tracking_code' => 'NG-NG-2026-000103',
+        'ward_id' => $bidaWard->id, 'community_id' => $bidaComm->id, 'collector_id' => $nigerCollector->id,
+        'visit_status' => VisitStatus::Submitted,
     ]);
 
     // 1. LGA Officer assigned only to Okene
@@ -64,9 +93,9 @@ it('scopes verification queue to assigned LGAs for LGA Officer, empty for unassi
     $this->actingAs($okeneOfficer)
         ->get('/kogi/field/queue')
         ->assertOk()
-        ->assertSee('NG-KG-2026-000101')
-        ->assertDontSee('NG-KG-2026-000102')
-        ->assertDontSee('NG-NG-2026-000103');
+        ->assertSee('Okene Visit Village')
+        ->assertDontSee('Idah Visit Village')
+        ->assertDontSee('Bida Visit Village');
 
     // 2. LGA Officer with NO assigned LGAs sees empty state
     $unassignedOfficer = User::factory()->create([
@@ -80,7 +109,7 @@ it('scopes verification queue to assigned LGAs for LGA Officer, empty for unassi
         ->get('/kogi/field/queue')
         ->assertOk()
         ->assertSee('You have no assigned LGAs. Contact your State Admin.')
-        ->assertDontSee('NG-KG-2026-000101');
+        ->assertDontSee('Okene Visit Village');
 
     // 3. State Admin sees all Kogi LGAs, not Niger
     $stateAdmin = User::factory()->create([
@@ -92,9 +121,9 @@ it('scopes verification queue to assigned LGAs for LGA Officer, empty for unassi
     $this->actingAs($stateAdmin)
         ->get('/kogi/field/queue')
         ->assertOk()
-        ->assertSee('NG-KG-2026-000101')
-        ->assertSee('NG-KG-2026-000102')
-        ->assertDontSee('NG-NG-2026-000103');
+        ->assertSee('Okene Visit Village')
+        ->assertSee('Idah Visit Village')
+        ->assertDontSee('Bida Visit Village');
 
     // 4. Federal Super Admin can switch between Kogi and Niger queues
     auth()->logout();
@@ -106,6 +135,6 @@ it('scopes verification queue to assigned LGAs for LGA Officer, empty for unassi
     $this->actingAs($superAdmin)
         ->get('/niger/field/queue')
         ->assertOk()
-        ->assertSee('NG-NG-2026-000103')
-        ->assertDontSee('NG-KG-2026-000101');
+        ->assertSee('Bida Visit Village')
+        ->assertDontSee('Okene Visit Village');
 });

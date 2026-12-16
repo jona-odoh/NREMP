@@ -161,14 +161,6 @@ class Assessment extends Model
     }
 
     /**
-     * @return BelongsTo<PublicReport, $this>
-     */
-    public function publicReport(): BelongsTo
-    {
-        return $this->belongsTo(PublicReport::class);
-    }
-
-    /**
      * @return BelongsTo<User, $this>
      */
     public function assessor(): BelongsTo

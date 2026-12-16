@@ -176,15 +176,12 @@ class PublicBlogController extends Controller
             '/how-it-works',
             '/features',
             '/blog',
-            '/pricing',
             '/api-docs',
             '/contact',
             '/terms',
             '/privacy',
             '/cookies',
             '/refund-policy',
-            '/report',
-            '/track',
             '/register-tenant',
         ];
 

@@ -2,12 +2,10 @@
 
 namespace App\Livewire\Assessment;
 
-use App\Actions\FindReportByTrackingCode;
 use App\Enums\InstitutionType;
 use App\Models\Appliance;
 use App\Models\Assessment;
 use App\Models\Community;
-use App\Models\FieldVisit;
 use App\Models\Lga;
 use App\Models\User;
 use App\Models\Ward;
@@ -22,7 +20,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Energy Needs Assessment Form — REMP')]
+#[Title('Energy Needs Assessment Form — Rural Electrification Decision Support System')]
 class AssessmentForm extends Component
 {
     public ?Assessment $assessment = null;
@@ -162,44 +160,6 @@ class AssessmentForm extends Component
                 'quantity_per_household' => 1,
                 'hours_per_day' => (float) ((float) $app->typical_hours_per_day > 0 ? $app->typical_hours_per_day : $app->daily_hours),
             ];
-        }
-    }
-
-    public function linkReportByTrackingCode(FindReportByTrackingCode $finder): void
-    {
-        if (trim($this->trackingSearch) === '') {
-            return;
-        }
-
-        $report = $finder->execute($this->trackingSearch);
-        if ($report === null) {
-            $this->addError('trackingSearch', 'No report found with that tracking code.');
-
-            return;
-        }
-
-        $this->public_report_id = $report->id;
-        $this->state_id = $report->state_id;
-        $this->lga_id = $report->lga_id;
-        $this->ward_id = $report->ward_id;
-        $this->community_id = $report->community_id;
-        $this->has_electricity = $report->has_electricity;
-        $this->hours_per_day = $report->hours_per_day ?? 0;
-        $this->outage_frequency = $report->outage_frequency->value;
-
-        if ($report->households_affected !== null && $report->households_affected > 0) {
-            $this->households = $report->households_affected;
-        }
-
-        if ($report->field_visit_id !== null) {
-            $visit = FieldVisit::query()->find($report->field_visit_id);
-            if ($visit !== null) {
-                $this->field_visit_id = $visit->id;
-                $this->settlement_density = $visit->settlement_density->value;
-                if ($visit->households_counted !== null && $visit->households_counted > 0) {
-                    $this->households = $visit->households_counted;
-                }
-            }
         }
     }
 

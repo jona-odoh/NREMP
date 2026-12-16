@@ -15,7 +15,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Team & Invitations — REMP')]
+#[Title('Team & Invitations — Rural Electrification Decision Support System')]
 class InviteUser extends Component
 {
     public Tenant $tenant;

@@ -1,5 +1,5 @@
 <div class="mx-auto flex min-h-[calc(100vh-8rem)] max-w-md items-center px-4 py-12">
-    <x-card class="w-full" title="Sign In to REMP" subtitle="Federal & State Electrification Planning Portal">
+    <x-card class="w-full" title="Sign In to Rural Electrification Decision Support System" subtitle="Federal & State Electrification Planning Portal">
         <form wire:submit="authenticate" class="space-y-4">
             <x-input
                 label="Official Email Address"

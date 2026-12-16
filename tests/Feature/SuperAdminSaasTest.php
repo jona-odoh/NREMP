@@ -32,7 +32,7 @@ test('SaaS hierarchy seeds Platform > Federal > State, Super Admin sees platform
     $this->actingAs($superAdmin)
         ->get('/super-admin/dashboard')
         ->assertOk()
-        ->assertSee('REMP SaaS Platform');
+        ->assertSee('Rural Electrification Decision Support System');
 
     // Switch tenant logs activity
     $service = app(SuperAdminService::class);

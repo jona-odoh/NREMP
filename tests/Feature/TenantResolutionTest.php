@@ -46,7 +46,7 @@ it('renders the federal public landing when no tenant is present', function (): 
     $response = $this->get('http://remp.com.ng/');
 
     $response->assertOk();
-    $response->assertSee('National Rural Electrification Needs Assessment');
+    $response->assertSee('Rural Electrification Decision Support System');
     expect(app(TenantContext::class)->get())->toBeNull();
 });
 

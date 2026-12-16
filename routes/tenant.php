@@ -16,7 +16,6 @@ use App\Livewire\Dashboard\StateDashboard;
 use App\Livewire\Field\BulkImport;
 use App\Livewire\Field\FieldVisitForm;
 use App\Livewire\Field\MyVisits;
-use App\Livewire\Field\ReportDetail;
 use App\Livewire\Field\VerificationQueue;
 use App\Livewire\Field\VisitDetail;
 use App\Livewire\Geography\GeographyExplorer;
@@ -28,16 +27,12 @@ use App\Livewire\Planning\InvestmentPlanList;
 use App\Livewire\Planning\PrioritisationDetail;
 use App\Livewire\Planning\PrioritisationList;
 use App\Livewire\Planning\ReportsHub;
-use App\Livewire\Public\ReportForm;
-use App\Livewire\Public\TrackReport;
-use App\Livewire\Public\TrackResult;
 use App\Livewire\Recommendation\CostTemplates;
 use App\Livewire\Recommendation\GenerateRecommendation;
 use App\Livewire\Recommendation\RecommendationDetail;
 use App\Livewire\Recommendation\RecommendationList;
 use App\Livewire\Tenant\Dashboard as TenantDashboard;
 use App\Livewire\Tenant\InviteUser;
-use App\Services\PublicReportingService;
 use App\Services\TenantContext;
 use App\Services\TenantService;
 use Illuminate\Support\Facades\Route;
@@ -57,7 +52,6 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
 
             // Field Collection & Verification (Step 3)
             Route::get('/field/queue', VerificationQueue::class)->name('field.queue');
-            Route::get('/field/reports/{report}', ReportDetail::class)->name('field.reports.show');
             Route::get('/field/visits', MyVisits::class)->name('field.visits');
             Route::get('/field/visits/create', FieldVisitForm::class)->name('field.visits.create');
             Route::get('/field/visits/{visit}', VisitDetail::class)->name('field.visits.show');
@@ -109,14 +103,13 @@ Route::domain('{tenantSubdomain}.'.$baseDomain)
 
 // Path-based Tenancy: remp.com.ng/{slug}
 Route::prefix('{tenantSlug}')
-    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|register-tenant|onboarding|how-it-works|features|blog|sitemap\.xml|contact|pricing|terms|privacy|cookies|refund-policy|api-docs|notifications|api-tokens|geography|report|track|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
+    ->where(['tenantSlug' => '^(?!login|logout|dashboard|platform|super-admin|billing|register-tenant|onboarding|how-it-works|features|blog|sitemap\.xml|contact|terms|privacy|cookies|refund-policy|api-docs|notifications|api-tokens|geography|field|map|assessments|recommendations|prioritisation|plans|reports|compare|admin|health|settings|up|api|livewire|horizon)[a-z0-9-]+$'])
     ->middleware(['tenant.resolve'])
     ->name('tenant.path.')
     ->group(function (): void {
         Route::get('/', function (
             TenantContext $tenantContext,
             TenantService $tenantService,
-            PublicReportingService $reportingService,
         ) {
             $tenant = $tenantContext->get();
             abort_if($tenant === null, 404);
@@ -124,23 +117,8 @@ Route::prefix('{tenantSlug}')
             return view('tenant.landing', [
                 'tenant' => $tenant->load('state'),
                 'metrics' => $tenantService->tenantMetrics($tenant),
-                'reportStats' => $reportingService->publicStats($tenant),
             ]);
         })->name('landing');
-
-        Route::get('/report', ReportForm::class)->name('report');
-        Route::get('/report/success/{tracking_code}', function (string $tenantSlug, string $tracking_code) {
-            $code = strtoupper(trim($tracking_code));
-
-            return view('public.report-success', [
-                'trackingCode' => $code,
-                'trackUrl' => route('tenant.path.track.show', ['tenantSlug' => $tenantSlug, 'tracking_code' => $code]),
-                'reportUrl' => route('tenant.path.report', ['tenantSlug' => $tenantSlug]),
-            ]);
-        })->name('report.success');
-
-        Route::get('/track', TrackReport::class)->name('track');
-        Route::get('/track/{tracking_code}', TrackResult::class)->name('track.show');
 
         Route::middleware(['auth', 'subscription.active'])->group(function (): void {
             Route::get('/dashboard', TenantDashboard::class)->name('dashboard');
@@ -149,7 +127,6 @@ Route::prefix('{tenantSlug}')
 
             // Field Collection & Verification (Step 3)
             Route::get('/field/queue', VerificationQueue::class)->name('field.queue');
-            Route::get('/field/reports/{report}', ReportDetail::class)->name('field.reports.show');
             Route::get('/field/visits', MyVisits::class)->name('field.visits');
             Route::get('/field/visits/create', FieldVisitForm::class)->name('field.visits.create');
             Route::get('/field/visits/{visit}', VisitDetail::class)->name('field.visits.show');

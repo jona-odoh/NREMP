@@ -3,36 +3,36 @@
 namespace App\Services;
 
 use App\Enums\UserRole;
+use App\Models\FieldVisit;
 use App\Models\Payment;
-use App\Models\PublicReport;
 use App\Models\TenantSubscription;
 use App\Models\User;
+use App\Notifications\FieldVisitAssignedNotification;
 use App\Notifications\PaymentSuccessNotification;
-use App\Notifications\ReportSubmittedNotification;
 use App\Scopes\TenantScope;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
 class NotificationService
 {
-    public function notifyReportSubmitted(PublicReport $report): void
+    public function notifyFieldVisitSubmitted(FieldVisit $visit): void
     {
-        if ($report->tenant_id === null) {
+        if ($visit->tenant_id === null) {
             return;
         }
 
         $users = User::withoutGlobalScope(TenantScope::class)
-            ->where('tenant_id', $report->tenant_id)
+            ->where('tenant_id', $visit->tenant_id)
             ->get();
 
-        $recipients = $users->filter(static function (User $user) use ($report): bool {
-            if ($user->hasRoleInTenant(UserRole::StateAdmin, $report->tenant_id)) {
+        $recipients = $users->filter(static function (User $user) use ($visit): bool {
+            if ($user->hasRoleInTenant(UserRole::StateAdmin, $visit->tenant_id)) {
                 return true;
             }
-            if ($user->hasRoleInTenant(UserRole::LgaOfficer, $report->tenant_id)) {
+            if ($user->hasRoleInTenant(UserRole::LgaOfficer, $visit->tenant_id)) {
                 $assigned = is_array($user->assigned_lga_ids) ? array_map('intval', $user->assigned_lga_ids) : [];
 
-                return in_array($report->lga_id, $assigned, true);
+                return in_array($visit->lga_id, $assigned, true);
             }
 
             return false;
@@ -42,16 +42,15 @@ class NotificationService
             return;
         }
 
-        $report->loadMissing(['community:id,name', 'lga:id,name']);
-        $communityName = $report->community->name ?? $report->community_name ?? 'Community';
-        $lgaName = $report->lga->name ?? 'LGA';
+        $visit->loadMissing(['community:id,name', 'lga:id,name']);
+        $communityName = $visit->community->name ?? 'Community';
+        $lgaName = $visit->lga->name ?? 'LGA';
 
-        Notification::send($recipients, new ReportSubmittedNotification(
-            $report->id,
-            $report->tracking_code,
+        Notification::send($recipients, new FieldVisitAssignedNotification(
+            $visit->id,
             $communityName,
             $lgaName,
-            $report->priority_need->value,
+            $visit->visit_date->format('Y-m-d'),
         ));
 
         foreach ($recipients as $recipient) {
@@ -72,7 +71,7 @@ class NotificationService
             return;
         }
 
-        $planName = $subscription->plan->name ?? 'REMP Plan';
+        $planName = $subscription->plan->name ?? 'Negotiated Agreement';
         $activeUntil = $subscription->ends_at?->format('Y-m-d') ?? 'N/A';
 
         Notification::send($admins, new PaymentSuccessNotification(

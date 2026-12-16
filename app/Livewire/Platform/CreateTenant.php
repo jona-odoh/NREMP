@@ -14,7 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Onboard State Tenant — REMP')]
+#[Title('Onboard State Tenant — Rural Electrification Decision Support System')]
 class CreateTenant extends Component
 {
     public string $name = '';

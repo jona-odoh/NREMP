@@ -5,15 +5,12 @@
         'total_demand_kw' => 0.0,
         'states_covered' => 0,
     ];
-    $plansMap = $plans ?? [];
-    $basicPrice = (float) ($plansMap['state-basic']['price_ngn'] ?? 250000);
-    $proPrice = (float) ($plansMap['state-pro']['price_ngn'] ?? 500000);
-    $fedPrice = (float) ($plansMap['federal-enterprise']['price_ngn'] ?? 2500000);
+    $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
 @endphp
 
 <x-public-layout
-    title="REMP v2.0 — National Rural Electrification Needs Assessment and Planning Platform"
-    description="REMP turns community electricity reports into verified assessments, costed recommendations, and funded investment plans across Nigeria."
+    title="Rural Electrification Decision Support System — Nigeria"
+    description="Rural Electrification Decision Support System turns verified field data into energy demand assessments, rule-based recommendations, and costed investment plans across Nigeria."
 >
     <!-- Hero (Split text + licensed image with HTML fallback) -->
     <section
@@ -23,7 +20,7 @@
         <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
             <div class="space-y-6">
                 <p class="inline-flex items-center rounded-full bg-power-100 px-3.5 py-1 text-xs font-semibold text-power-800 dark:bg-power-900 dark:text-power-100">
-                    National Rural Electrification Platform for Nigeria
+                    Rural Electrification Decision Support System for Nigeria
                 </p>
 
                 <h1 class="font-display text-4xl font-bold leading-tight text-night-900 dark:text-white sm:text-5xl">
@@ -31,26 +28,26 @@
                 </h1>
 
                 <p class="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                    REMP turns community electricity reports into verified assessments, rule-based recommendations, and costed investment plans across all 36 States, the FCT, and 774 LGAs.
+                    The Rural Electrification Decision Support System turns verified field collection into energy demand assessments, rule-based recommendations, and costed investment plans across all 36 States, the FCT, and 774 LGAs.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-1">
                     <a
-                        href="{{ route('onboarding.register') }}"
+                        href="{{ $demoUrl }}"
                         class="inline-flex items-center rounded-button bg-power-800 px-5 py-3 text-base font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600"
                     >
-                        Start Free Trial
+                        Request a Demo
                     </a>
                     <a
-                        href="{{ route('pricing') }}"
+                        href="{{ route('contact') }}"
                         class="inline-flex items-center rounded-button border border-border bg-white px-5 py-3 text-base font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white"
                     >
-                        View Pricing
+                        Contact Us
                     </a>
                 </div>
 
                 <p class="text-xs text-muted">
-                    Piloted in Kogi (Okene, Idah, Kabba/Bunu). Built for the Federal Ministry of Power and State rural electrification agencies. 14-day trial with no card required.
+                    Piloted in Kogi (Okene, Idah, Kabba/Bunu). Built for the Federal Ministry of Power and State rural electrification agencies.
                 </p>
             </div>
 
@@ -82,15 +79,8 @@
                             <p class="font-display text-xl font-bold text-night-900 dark:text-white">&#8358;6.4B</p>
                         </div>
                     </div>
-                    <div class="space-y-2 text-xs">
-                        <div class="flex items-center justify-between">
-                            <span>Critical need</span>
-                            <span class="font-semibold text-danger">42%</span>
-                        </div>
-                        <div class="h-2 w-full rounded-full bg-surface"><div class="h-2 w-5/12 rounded-full bg-danger"></div></div>
-                    </div>
                 </div>
-                <figcaption class="text-xs text-muted">Illustrative photo — not a REMP project site</figcaption>
+                <figcaption class="text-xs text-muted">Illustrative photo — not a project site</figcaption>
             </figure>
         </div>
     </section>
@@ -101,7 +91,7 @@
             <div class="grid grid-cols-2 gap-8 lg:grid-cols-4">
                 <div>
                     <p class="font-display text-3xl font-bold text-night-900 dark:text-white sm:text-4xl">{{ number_format((int) $stats['communities_reported']) }}</p>
-                    <p class="mt-1 text-sm text-muted">Communities reported</p>
+                    <p class="mt-1 text-sm text-muted">Field visits recorded</p>
                 </div>
                 <div>
                     <p class="font-display text-3xl font-bold text-power-800 dark:text-power-100 sm:text-4xl">{{ number_format((int) $stats['communities_assessed']) }}</p>
@@ -121,32 +111,32 @@
 
     <hr class="mx-auto max-w-7xl border-border dark:border-night-800">
 
-    <!-- How It Works (Plain list with titles and 1 line each — no cards, no big numbers) -->
+    <!-- How It Works (Plain list — Collect, Verify, Assess, Decide) -->
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
             <div class="max-w-2xl space-y-3">
-                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">How REMP works from report to funding</h2>
+                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">How the System works from field collection to decisions</h2>
                 <p class="text-base text-muted">
-                    Four structured stages keep citizen submissions, field engineering visits, demand math, and investment budgets connected in one auditable workflow.
+                    Four structured stages keep field engineering surveys, verification checks, demand math, and investment budgets connected in one auditable workflow.
                 </p>
             </div>
 
             <ol class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <li class="space-y-2">
-                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Report</h3>
-                    <p class="text-sm leading-relaxed text-muted">Residents or community leaders submit an electricity need online or by SMS and receive a tracking code.</p>
+                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Collect</h3>
+                    <p class="text-sm leading-relaxed text-muted">Authorised field teams capture household counts, GPS coordinates, institutions, terrain, and grid distance offline or online.</p>
                 </li>
                 <li class="space-y-2">
                     <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Verify</h3>
-                    <p class="text-sm leading-relaxed text-muted">LGA officers verify the report and field collectors record GPS, household count, institutions, and grid distance.</p>
+                    <p class="text-sm leading-relaxed text-muted">Assigned LGA officers and State administrators review submitted field visits and log every approval decision.</p>
                 </li>
                 <li class="space-y-2">
                     <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Assess</h3>
                     <p class="text-sm leading-relaxed text-muted">Energy analysts calculate household and institutional demand, daily kWh, and an auditable 0 to 100 FRD score.</p>
                 </li>
                 <li class="space-y-2">
-                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Fund</h3>
-                    <p class="text-sm leading-relaxed text-muted">State planners rank communities, build budget-capped investment plans, and export PDF dossiers for funders.</p>
+                    <h3 class="font-display text-lg font-bold text-power-800 dark:text-power-100">Decide</h3>
+                    <p class="text-sm leading-relaxed text-muted">Planners rank communities, size costed solutions, build budget-capped investment plans, and export funding dossiers.</p>
                 </li>
             </ol>
 
@@ -168,7 +158,7 @@
                 </p>
 
                 <ul class="space-y-3 text-sm text-ink dark:text-white">
-                    <li>Public reporting with 24-hour per-community deduplication and Nigeria GPS bounds validation.</li>
+                    <li>Offline-capable field data collection with LGA assignment scoping and Excel bulk import.</li>
                     <li>Viewport-capped GIS map built for 100,000+ communities with FRD severity clustering.</li>
                     <li>Rule-based engineering recommendations with terrain and security logistics multipliers in Naira.</li>
                     <li>Weighted five-criteria prioritisation with an optional National Equity Modifier.</li>
@@ -178,8 +168,8 @@
                     <a href="{{ route('features') }}" class="rounded-button bg-power-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600">
                         Explore All Features
                     </a>
-                    <a href="{{ route('public.report') }}" class="rounded-button border border-border bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white">
-                        Submit Community Report
+                    <a href="{{ $demoUrl }}" class="rounded-button border border-border bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white">
+                        Request a Demo
                     </a>
                 </div>
             </div>
@@ -199,64 +189,25 @@
                     <p class="font-display text-base font-bold text-night-900 dark:text-white">National GIS Coverage</p>
                     <p class="text-sm text-muted">36 States and FCT, 774 LGAs, viewport-capped marker clustering.</p>
                 </div>
-                <figcaption class="text-xs text-muted">Illustrative photo — not a REMP project site</figcaption>
+                <figcaption class="text-xs text-muted">Illustrative photo — not a project site</figcaption>
             </figure>
         </div>
     </section>
 
-    <!-- Pricing Teaser (Table, not cards) -->
+    <!-- Negotiated Engagement Section (No fixed prices) -->
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="max-w-2xl space-y-2">
-                <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Transparent pricing for government planning</h2>
-                <p class="text-base text-muted">Start with a 14-day free trial and upgrade when your State is ready to publish investment plans.</p>
-            </div>
-
-            <div class="overflow-x-auto rounded-2xl border border-border dark:border-night-800">
-                <table class="min-w-full divide-y divide-border text-sm dark:divide-night-800">
-                    <thead class="bg-power-50 text-left text-xs font-semibold text-power-800 dark:bg-night-800 dark:text-power-100">
-                        <tr>
-                            <th class="px-5 py-3.5">Plan</th>
-                            <th class="px-5 py-3.5">Monthly Price</th>
-                            <th class="px-5 py-3.5">Scope</th>
-                            <th class="px-5 py-3.5 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border bg-white dark:divide-night-800 dark:bg-night-900">
-                        <tr>
-                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">Free Trial</td>
-                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">&#8358;0 for 14 days</td>
-                            <td class="px-5 py-4 text-muted">5 users, 100 communities, reporting and FRD assessment</td>
-                            <td class="px-5 py-4 text-right">
-                                <a href="{{ route('onboarding.register', ['plan' => 'trial']) }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Start Free Trial</a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">State Basic</td>
-                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">{{ \App\Support\Money::formatNaira($basicPrice) }} / month</td>
-                            <td class="px-5 py-4 text-muted">20 users, 5,000 communities, GIS map, costing</td>
-                            <td class="px-5 py-4 text-right">
-                                <a href="{{ route('onboarding.register', ['plan' => 'state-basic']) }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Choose State Basic</a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">State Pro</td>
-                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">{{ \App\Support\Money::formatNaira($proPrice) }} / month</td>
-                            <td class="px-5 py-4 text-muted">50 users, unlimited communities, prioritisation, investment plans, PDF/Excel reports</td>
-                            <td class="px-5 py-4 text-right">
-                                <a href="{{ route('onboarding.register', ['plan' => 'state-pro']) }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Choose State Pro</a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="px-5 py-4 font-display font-semibold text-ink dark:text-white">Federal Enterprise</td>
-                            <td class="px-5 py-4 font-display font-bold text-power-800 dark:text-power-100">{{ \App\Support\Money::formatNaira($fedPrice) }} / month</td>
-                            <td class="px-5 py-4 text-muted">200 users, all 37 States and FCT, national prioritisation, Partner API</td>
-                            <td class="px-5 py-4 text-right">
-                                <a href="{{ route('contact') }}" class="font-semibold text-power-800 underline hover:text-power-600 dark:text-power-100">Contact Team</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-4">
+            <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Tailored deployment for every government partner</h2>
+            <p class="text-base leading-relaxed text-muted">
+                We negotiate per client — tell us your State, Organisation, and number of LGAs and we will propose a plan suited to your agency scope, training needs, and data integration requirements.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-2">
+                <a href="{{ $demoUrl }}" class="rounded-button bg-power-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600">
+                    Request a Demo
+                </a>
+                <a href="{{ route('contact') }}" class="rounded-button border border-border bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white">
+                    Contact Us
+                </a>
             </div>
         </div>
     </section>
@@ -267,9 +218,9 @@
             <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Frequently asked questions</h2>
             @php
                 $faqs = [
-                    ['q' => 'Do I need a card for the trial?', 'a' => 'No. You can register a workspace and evaluate REMP for 14 days without entering payment card details.'],
-                    ['q' => 'Is each State workspace isolated?', 'a' => 'Yes. Row-level tenant scoping ensures a State can only view and manage its own reports, field visits, assessments, and investment plans.'],
-                    ['q' => 'Are reporter phone numbers shared with external partners?', 'a' => 'No. Partner API responses and partner pipeline exports strip all reporter names, phone numbers, and emails.'],
+                    ['q' => 'Who collects community data in the System?', 'a' => 'Data is collected exclusively by authorised field teams, LGA officers, and government partners using structured field forms and bulk Excel imports.'],
+                    ['q' => 'Is each State workspace isolated?', 'a' => 'Yes. Row-level tenant scoping ensures a State can only view and manage its own field visits, assessments, and investment plans.'],
+                    ['q' => 'How is deployment arranged for a State or Federal agency?', 'a' => 'We negotiate per client based on your State, organisation, and number of LGAs. Use the Contact page to request a tailored proposal and walkthrough.'],
                 ];
             @endphp
             <div class="divide-y divide-border border-t border-b border-border dark:divide-night-800 dark:border-night-800">
@@ -310,7 +261,7 @@
                 <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div class="space-y-2">
                         <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Latest News</h2>
-                        <p class="text-base text-muted">Updates, field lessons, and methodology notes from REMP.</p>
+                        <p class="text-base text-muted">Updates, field lessons, and methodology notes from the System.</p>
                     </div>
                     <a
                         href="{{ route('blog.index') }}"
@@ -348,13 +299,13 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
                 <h2 class="font-display text-2xl font-bold sm:text-4xl">Ready to map your State energy needs</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Provision a State workspace in minutes with a 14-day free trial.</p>
+                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Schedule a walkthrough with our team and discuss a tailored deployment for your State or agency.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('onboarding.register') }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
-                        Start Free Trial
+                    <a href="{{ $demoUrl }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
+                        Request a Demo
                     </a>
                     <a href="{{ route('contact') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800 focus:outline-none focus:ring-2 focus:ring-white">
-                        Talk to Our Team
+                        Talk to Us
                     </a>
                 </div>
             </div>

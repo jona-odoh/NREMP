@@ -6,44 +6,48 @@ use Illuminate\Support\Facades\Mail;
 
 uses(RefreshDatabase::class);
 
-test('how it works page renders with 4 steps, timeline, and navbar links', function () {
+test('how it works page renders with Collect, Verify, Assess, Decide steps and navbar links', function () {
     $response = $this->get('/how-it-works');
 
     $response->assertOk()
-        ->assertSee('From no power to funded project in four steps')
+        ->assertSee('From field survey to funded project in four steps')
+        ->assertSee('Collect')
+        ->assertSee('Verify')
+        ->assertSee('Assess')
+        ->assertSee('Decide')
         ->assertSee('Day 0')
         ->assertSee('Home')
         ->assertSee('How It Works')
         ->assertSee('Features')
-        ->assertSee('Pricing')
         ->assertSee('API Docs')
         ->assertSee('Contact');
 });
 
-test('features page renders mixed alternating feature blocks and shared plan comparison table', function () {
+test('features page renders mixed alternating feature blocks without pricing plan comparison', function () {
     $response = $this->get('/features');
 
     $response->assertOk()
         ->assertSee('Everything a State needs to plan power')
-        ->assertSee('Public Reporting')
+        ->assertSee('Field Data Collection')
         ->assertSee('National GIS')
         ->assertSee('Partner API')
-        ->assertSee('Feature Availability by Plan');
+        ->assertDontSee('Feature Availability by Plan');
 });
 
-test('contact page renders form and queues contact email on valid submission', function () {
+test('contact page renders negotiated proposal copy and queues contact email on valid submission', function () {
     Mail::fake();
 
     $this->get('/contact')
         ->assertOk()
-        ->assertSee('Talk to the REMP team');
+        ->assertSee('Talk to our team')
+        ->assertSee('We negotiate per client');
 
     $response = $this->post('/contact', [
         'name' => 'Amina Ibrahim',
         'email' => 'amina@kogi.gov.ng',
         'organisation' => 'Kogi State Rural Electrification Agency',
         'state' => 'Kogi',
-        'message' => 'We would like to schedule a walkthrough of the State Pro plan for our planning officers.',
+        'message' => 'We would like to schedule a walkthrough for our planning officers.',
         'consent' => '1',
     ]);
 
@@ -63,7 +67,7 @@ test('contact form fails validation when email is missing', function () {
     $response = $this->from('/contact')->post('/contact', [
         'name' => 'Amina Ibrahim',
         'organisation' => 'Kogi State REA',
-        'message' => 'Please reach out with more details about REMP onboarding.',
+        'message' => 'Please reach out with more details about onboarding.',
         'consent' => '1',
     ]);
 

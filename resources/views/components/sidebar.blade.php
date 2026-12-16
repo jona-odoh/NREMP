@@ -15,12 +15,12 @@
         <a href="{{ $isFederal ? route('platform.dashboard') : route('tenant.path.dashboard', ['tenantSlug' => $currentTenant->slug]) }}"
            class="flex items-center gap-3">
             <span class="flex h-9 w-9 items-center justify-center rounded-button bg-sun-500 font-display text-sm font-bold text-night-900">
-                RE
+                RD
             </span>
             <div class="leading-tight">
-                <span class="block font-display text-sm font-bold tracking-wide text-white">REMP v2.0</span>
+                <span class="block font-display text-sm font-bold tracking-wide text-white">REDSS</span>
                 <span class="block text-[11px] text-white/60">
-                    {{ $isFederal ? 'Federal Platform' : $currentTenant->slug . '.remp.com.ng' }}
+                    {{ $isFederal ? 'Decision Support System' : $currentTenant->slug }}
                 </span>
             </div>
         </a>
@@ -217,8 +217,9 @@
                 </a>
                 @if(auth()->user()?->isSuperAdmin() || auth()->user()?->can('subscriptions.view'))
                     <a href="{{ route('tenant.path.billing', ['tenantSlug' => $currentTenant->slug]) }}"
-                       class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.billing') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
-                        <span>Billing &amp; Plan</span>
+                       class="flex flex-col rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.billing') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                        <span>Billing &amp; Contract</span>
+                        <span class="text-[10px] text-white/60">Pricing is negotiated</span>
                     </a>
                 @endif
                 @if(auth()->user()?->isSuperAdmin() || auth()->user()?->hasRoleInTenant(\App\Enums\UserRole::StateAdmin))

@@ -27,21 +27,15 @@ use App\Livewire\Planning\ReportsHub;
 use App\Livewire\Platform\CreateTenant;
 use App\Livewire\Platform\Dashboard as PlatformDashboard;
 use App\Livewire\Platform\TenantDetail;
-use App\Livewire\Public\ReportForm;
-use App\Livewire\Public\TrackReport;
-use App\Livewire\Public\TrackResult;
 use App\Mail\ContactFormSubmitted;
 use App\Models\ReportExport;
 use App\Models\State;
-use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Scopes\TenantScope;
 use App\Services\BlogService;
 use App\Services\DashboardService;
 use App\Services\GeographyService;
 use App\Services\OnboardingService;
-use App\Services\PaymentService;
-use App\Services\PublicReportingService;
 use App\Services\TenantContext;
 use App\Services\TenantService;
 use Illuminate\Http\JsonResponse;
@@ -89,7 +83,6 @@ Route::get('/', function (
     TenantContext $tenantContext,
     GeographyService $geographyService,
     TenantService $tenantService,
-    PublicReportingService $reportingService,
     DashboardService $dashboardService,
     BlogService $blogService,
 ) {
@@ -99,48 +92,16 @@ Route::get('/', function (
         return view('tenant.landing', [
             'tenant' => $tenant->load('state'),
             'metrics' => $tenantService->tenantMetrics($tenant),
-            'reportStats' => $reportingService->publicStats($tenant),
         ]);
     }
 
-    $plans = Cache::remember('public:landing:plans', now()->addMinutes(30), static function (): array {
-        return SubscriptionPlan::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get(['slug', 'name', 'price_ngn', 'max_users', 'max_communities', 'max_states'])
-            ->map(static fn (SubscriptionPlan $p): array => [
-                'slug' => $p->slug,
-                'name' => $p->name,
-                'price_ngn' => (float) $p->price_ngn,
-                'max_users' => $p->max_users,
-                'max_communities' => $p->max_communities,
-                'max_states' => $p->max_states,
-            ])
-            ->keyBy('slug')
-            ->all();
-    });
-
     return view('public.landing', [
         'landingStats' => $dashboardService->getPublicLandingStats(),
-        'plans' => $plans,
         'latestPosts' => $blogService->getLatestPublishedForLanding(3),
     ]);
 })->name('home');
 
-// Public Reporting & Tracking Routes (Guest, Tenant-Aware, Rate-Limited)
-Route::get('/report', ReportForm::class)->middleware('throttle:10,60')->name('public.report');
-Route::get('/report/success/{tracking_code}', function (string $tracking_code) {
-    $code = strtoupper(trim($tracking_code));
-
-    return view('public.report-success', [
-        'trackingCode' => $code,
-        'trackUrl' => route('public.track.show', ['tracking_code' => $code]),
-        'reportUrl' => route('public.report'),
-    ]);
-})->name('public.report.success');
-
-Route::get('/track', TrackReport::class)->middleware('throttle:30,60')->name('public.track');
-Route::get('/track/{tracking_code}', TrackResult::class)->middleware('throttle:30,60')->name('public.track.show');
+// Public Reporting Portal & Pricing Page intentionally removed.
 
 // Self-Serve Tenant Onboarding, Terms & Public Partner API Docs (Step 10)
 Route::get('/register-tenant', TenantOnboarding::class)->name('onboarding.register');
@@ -194,11 +155,6 @@ Route::post('/contact', function (Request $request) {
     return redirect()->route('contact')->with('contact_success', 'Thank you. Our team will respond within 2 business days.');
 })->middleware('throttle:5,60')->name('contact.submit');
 
-Route::get('/pricing', function () {
-    return view('public.pricing', [
-        'plans' => SubscriptionPlan::query()->where('is_active', true)->orderBy('sort_order')->get(),
-    ]);
-})->name('pricing');
 Route::view('/terms', 'public.terms')->name('terms');
 Route::view('/privacy', 'public.privacy')->name('privacy');
 Route::view('/cookies', 'public.cookies')->name('cookies');
@@ -285,17 +241,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/notifications', NotificationList::class)->name('notifications.index');
     Route::get('/api-tokens', ApiTokenManager::class)->name('api-tokens.index');
 
-    // Tenant Billing & Paystack Callback (Step 9)
+    // Tenant Billing & Contract Info Page (Standard billing disabled — pricing is negotiated per client)
     Route::get('/billing', BillingPage::class)->name('billing.index');
-    Route::get('/billing/callback', function (Request $request, PaymentService $paymentService) {
-        $reference = (string) $request->query('reference', '');
-        /** @var User $user */
-        $user = Auth::user();
-        $result = $paymentService->verifyPaystack($reference, $user);
-
-        return redirect()->route('billing.index')
-            ->with($result['success'] ? 'status' : 'error', $result['message']);
-    })->name('billing.callback');
 
     Route::get('/geography', GeographyExplorer::class)->name('geography.index');
     Route::get('/map', MapPage::class)->name('map.index');

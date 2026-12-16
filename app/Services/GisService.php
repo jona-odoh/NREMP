@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\AssessmentStatus;
 use App\Enums\FrdLevel;
-use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Enums\VisitStatus;
 use App\Models\Assessment;
@@ -12,7 +11,6 @@ use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\GeoBoundary;
 use App\Models\Lga;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\User;
 use App\Models\Ward;
@@ -38,7 +36,7 @@ class GisService
      */
     public function getFrdForCommunity(
         int|Community $community,
-        ?PublicReport $latestVerifiedReport = null,
+        mixed $latestVerifiedReport = null,
         ?FieldVisit $latestVerifiedVisit = null,
         ?bool $hasPendingReport = null,
         bool $preloaded = false,
@@ -76,16 +74,9 @@ class GisService
                 ->groupBy('state_id')
                 ->pluck('total', 'state_id');
 
-            $pendingCounts = PublicReport::withoutGlobalScope(TenantScope::class)
+            $pendingCounts = FieldVisit::withoutGlobalScope(TenantScope::class)
                 ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-                ->where('status', ReportStatus::Pending)
-                ->select('state_id', DB::raw('COUNT(*) as total'))
-                ->groupBy('state_id')
-                ->pluck('total', 'state_id');
-
-            $verifiedReportCounts = PublicReport::withoutGlobalScope(TenantScope::class)
-                ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-                ->where('status', ReportStatus::Verified)
+                ->where('visit_status', VisitStatus::Submitted)
                 ->select('state_id', DB::raw('COUNT(*) as total'))
                 ->groupBy('state_id')
                 ->pluck('total', 'state_id');
@@ -101,8 +92,8 @@ class GisService
             foreach ($states as $state) {
                 $boundary = $boundaries->get($state->id);
                 $pending = (int) ($pendingCounts[$state->id] ?? 0);
-                $verifiedReports = (int) ($verifiedReportCounts[$state->id] ?? 0);
                 $verifiedVisits = (int) ($verifiedVisitCounts[$state->id] ?? 0);
+                $verifiedReports = $verifiedVisits;
 
                 $rows[] = [
                     'id' => $state->id,
@@ -236,10 +227,10 @@ class GisService
     ): array {
         // Bounds completely outside Nigeria -> empty
         if (
-            $north < PublicReportingService::NIGERIA_MIN_LAT
-            || $south > PublicReportingService::NIGERIA_MAX_LAT
-            || $east < PublicReportingService::NIGERIA_MIN_LNG
-            || $west > PublicReportingService::NIGERIA_MAX_LNG
+            $north < FieldCollectionService::NIGERIA_MIN_LAT
+            || $south > FieldCollectionService::NIGERIA_MAX_LAT
+            || $east < FieldCollectionService::NIGERIA_MIN_LNG
+            || $west > FieldCollectionService::NIGERIA_MAX_LNG
         ) {
             return ['communities' => [], 'total_in_bounds' => 0];
         }
@@ -282,33 +273,15 @@ class GisService
             $query->where('name', 'like', "%{$term}%");
         }
 
-        if (! empty($filters['source']) && $filters['source'] !== 'all') {
-            $src = (string) $filters['source'];
-            $query->whereExists(function ($sub) use ($src): void {
-                $sub->select(DB::raw(1))
-                    ->from('public_reports')
-                    ->whereColumn('public_reports.community_id', 'communities.id')
-                    ->where('public_reports.source', $src);
-            });
-        }
-
         if (! empty($filters['date_from']) || ! empty($filters['date_to'])) {
             $from = ! empty($filters['date_from']) ? (string) $filters['date_from'] : null;
             $to = ! empty($filters['date_to']) ? (string) $filters['date_to'] : null;
-            $query->where(function (Builder $sub) use ($from, $to): void {
-                $sub->whereExists(function ($r) use ($from, $to): void {
-                    $r->select(DB::raw(1))
-                        ->from('public_reports')
-                        ->whereColumn('public_reports.community_id', 'communities.id')
-                        ->when($from, fn ($q) => $q->whereDate('public_reports.created_at', '>=', $from))
-                        ->when($to, fn ($q) => $q->whereDate('public_reports.created_at', '<=', $to));
-                })->orWhereExists(function ($v) use ($from, $to): void {
-                    $v->select(DB::raw(1))
-                        ->from('field_visits')
-                        ->whereColumn('field_visits.community_id', 'communities.id')
-                        ->when($from, fn ($q) => $q->whereDate('field_visits.visit_date', '>=', $from))
-                        ->when($to, fn ($q) => $q->whereDate('field_visits.visit_date', '<=', $to));
-                });
+            $query->whereExists(function ($v) use ($from, $to): void {
+                $v->select(DB::raw(1))
+                    ->from('field_visits')
+                    ->whereColumn('field_visits.community_id', 'communities.id')
+                    ->when($from, fn ($q) => $q->whereDate('field_visits.visit_date', '>=', $from))
+                    ->when($to, fn ($q) => $q->whereDate('field_visits.visit_date', '<=', $to));
             });
         }
 
@@ -323,16 +296,9 @@ class GisService
 
         $communityIds = $communities->pluck('id')->all();
 
-        // Batch-load latest reports, verified visits & active assessments in 3 queries total (zero N+1)
-        $reportsByCommunity = PublicReport::query()
+        // Batch-load visits & active assessments in 2 queries total (zero N+1)
+        $allVisitsByCommunity = FieldVisit::query()
             ->whereIn('community_id', $communityIds)
-            ->orderByDesc('created_at')
-            ->get(['id', 'community_id', 'status', 'source', 'created_at'])
-            ->groupBy('community_id');
-
-        $visitsByCommunity = FieldVisit::query()
-            ->whereIn('community_id', $communityIds)
-            ->where('visit_status', VisitStatus::Verified)
             ->orderByDesc('visit_date')
             ->get(['id', 'community_id', 'visit_status', 'households_counted', 'has_school_verified', 'has_health_centre_verified', 'has_water_pump_verified', 'visit_date'])
             ->groupBy('community_id');
@@ -349,21 +315,18 @@ class GisService
 
         $markers = [];
         foreach ($communities as $community) {
-            $commReports = $reportsByCommunity->get($community->id, collect());
-            /** @var PublicReport|null $verifiedReport */
-            $verifiedReport = $commReports->first(fn (PublicReport $r): bool => $r->status === ReportStatus::Verified);
-            $hasPending = $commReports->contains(fn (PublicReport $r): bool => $r->status === ReportStatus::Pending);
-            $hasRejected = $commReports->contains(fn (PublicReport $r): bool => $r->status === ReportStatus::Rejected);
-
+            $commVisits = $allVisitsByCommunity->get($community->id, collect());
             /** @var FieldVisit|null $verifiedVisit */
-            $verifiedVisit = $visitsByCommunity->get($community->id, collect())->first();
+            $verifiedVisit = $commVisits->first(fn (FieldVisit $v): bool => $v->visit_status === VisitStatus::Verified);
+            $hasPending = $commVisits->contains(fn (FieldVisit $v): bool => $v->visit_status === VisitStatus::Submitted);
+            $hasRejected = $commVisits->contains(fn (FieldVisit $v): bool => $v->visit_status === VisitStatus::Rejected);
 
             /** @var Assessment|null $activeAssessment */
             $activeAssessment = $assessmentsByCommunity->get($community->id, collect())->first();
 
             $frd = $this->getFrdForCommunity(
                 $community,
-                $verifiedReport,
+                null,
                 $verifiedVisit,
                 $hasPending,
                 preloaded: true,
@@ -371,7 +334,7 @@ class GisService
             );
 
             $derivedStatus = match (true) {
-                $verifiedVisit !== null || $verifiedReport !== null => 'verified',
+                $verifiedVisit !== null => 'verified',
                 $hasPending => 'pending',
                 $hasRejected => 'rejected',
                 default => 'unassessed',
@@ -396,7 +359,7 @@ class GisService
                 'ring' => $frd['ring'],
                 'status' => $derivedStatus,
                 'households' => $verifiedVisit->households_counted ?? $community->estimated_households ?? 0,
-                'has_verified_report' => $verifiedReport !== null,
+                'has_verified_report' => false,
                 'has_verified_visit' => $verifiedVisit !== null,
             ];
         }
@@ -425,22 +388,16 @@ class GisService
             throw new AuthorizationException('You are not authorized to access this community.');
         }
 
-        $latestVerifiedReport = PublicReport::query()
-            ->where('community_id', $community->id)
-            ->where('status', ReportStatus::Verified)
-            ->latest()
-            ->first();
-
-        $latestPendingReport = PublicReport::query()
-            ->where('community_id', $community->id)
-            ->where('status', ReportStatus::Pending)
-            ->latest()
-            ->first();
-
         $latestVerifiedVisit = FieldVisit::query()
             ->with('collector:id,name')
             ->where('community_id', $community->id)
             ->where('visit_status', VisitStatus::Verified)
+            ->latest('visit_date')
+            ->first();
+
+        $latestPendingVisit = FieldVisit::query()
+            ->where('community_id', $community->id)
+            ->where('visit_status', VisitStatus::Submitted)
             ->latest('visit_date')
             ->first();
 
@@ -452,17 +409,14 @@ class GisService
 
         $frd = $this->getFrdForCommunity(
             $community,
-            $latestVerifiedReport,
+            null,
             $latestVerifiedVisit,
-            $latestPendingReport !== null,
+            $latestPendingVisit !== null,
             preloaded: true,
             activeAssessment: $activeAssessment,
         );
 
         $photos = [];
-        if ($latestVerifiedReport?->photo_path !== null) {
-            $photos[] = $latestVerifiedReport->photo_path;
-        }
         if (is_array($latestVerifiedVisit?->evidence_photos)) {
             foreach ($latestVerifiedVisit->evidence_photos as $p) {
                 $photos[] = $p;
@@ -479,22 +433,16 @@ class GisService
             'lng' => $community->longitude !== null ? (float) $community->longitude : null,
             'households' => $latestVerifiedVisit->households_counted ?? $community->estimated_households ?? 0,
             'frd' => $frd,
-            'status' => $latestVerifiedVisit !== null || $latestVerifiedReport !== null
+            'status' => $latestVerifiedVisit !== null
                 ? 'verified'
-                : ($latestPendingReport !== null ? 'pending' : 'unassessed'),
+                : ($latestPendingVisit !== null ? 'pending' : 'unassessed'),
             'facilities' => [
-                'school' => (bool) ($latestVerifiedVisit->has_school_verified ?? $latestVerifiedReport->has_school ?? false),
-                'health_centre' => (bool) ($latestVerifiedVisit->has_health_centre_verified ?? $latestVerifiedReport->has_health_centre ?? false),
-                'water_pump' => (bool) ($latestVerifiedVisit->has_water_pump_verified ?? $latestVerifiedReport->has_water_pump ?? false),
-                'market' => (bool) ($latestVerifiedVisit->has_market_verified ?? $latestVerifiedReport->has_market ?? false),
+                'school' => (bool) ($latestVerifiedVisit->has_school_verified ?? false),
+                'health_centre' => (bool) ($latestVerifiedVisit->has_health_centre_verified ?? false),
+                'water_pump' => (bool) ($latestVerifiedVisit->has_water_pump_verified ?? false),
+                'market' => (bool) ($latestVerifiedVisit->has_market_verified ?? false),
             ],
-            'latest_verified_report' => $latestVerifiedReport !== null ? [
-                'id' => $latestVerifiedReport->id,
-                'tracking_code' => $latestVerifiedReport->tracking_code,
-                'date' => $latestVerifiedReport->created_at?->format('Y-m-d'),
-                'reporter_type' => $latestVerifiedReport->reporter_type->label(),
-                'challenge' => $latestVerifiedReport->main_challenge,
-            ] : null,
+            'latest_verified_report' => null,
             'latest_verified_visit' => $latestVerifiedVisit !== null ? [
                 'id' => $latestVerifiedVisit->id,
                 'date' => $latestVerifiedVisit->visit_date->format('Y-m-d'),
@@ -526,7 +474,7 @@ class GisService
             ->when(! empty($filters['lga_id']), fn (Builder $q) => $q->where('lga_id', (int) $filters['lga_id']))
             ->when(! empty($filters['ward_id']), fn (Builder $q) => $q->where('ward_id', (int) $filters['ward_id']));
 
-        $reportQuery = PublicReport::query()
+        $visitQuery = FieldVisit::query()
             ->when($assignedLgas !== null, fn (Builder $q) => $q->whereIn('lga_id', $assignedLgas))
             ->when(! empty($filters['state_id']), fn (Builder $q) => $q->where('state_id', (int) $filters['state_id']))
             ->when(! empty($filters['lga_id']), fn (Builder $q) => $q->where('lga_id', (int) $filters['lga_id']))
@@ -543,8 +491,8 @@ class GisService
 
         return [
             'total_communities' => (clone $commQuery)->count(),
-            'pending' => (clone $reportQuery)->where('status', ReportStatus::Pending)->count(),
-            'verified' => (clone $reportQuery)->where('status', ReportStatus::Verified)->count(),
+            'pending' => (clone $visitQuery)->where('visit_status', VisitStatus::Submitted)->count(),
+            'verified' => (clone $visitQuery)->where('visit_status', VisitStatus::Verified)->count(),
             'critical' => $criticalCount,
         ];
     }

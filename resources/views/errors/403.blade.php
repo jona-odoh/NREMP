@@ -1,4 +1,4 @@
-<x-public-layout title="Access Denied (403) — REMP v2.0">
+<x-public-layout title="Access Denied (403) â€” Rural Electrification Decision Support System">
     <section class="mx-auto max-w-xl px-4 py-20 text-center">
         <x-card class="space-y-4">
             <x-badge variant="danger">403 &middot; Forbidden</x-badge>

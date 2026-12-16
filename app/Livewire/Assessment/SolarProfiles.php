@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Solar Profiles — REMP')]
+#[Title('Solar Profiles — Rural Electrification Decision Support System')]
 class SolarProfiles extends Component
 {
     public ?int $editingId = null;

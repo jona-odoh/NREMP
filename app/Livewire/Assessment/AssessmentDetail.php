@@ -14,7 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Assessment Dossier — REMP')]
+#[Title('Assessment Dossier — Rural Electrification Decision Support System')]
 class AssessmentDetail extends Component
 {
     public Assessment $assessment;
@@ -47,13 +47,13 @@ class AssessmentDetail extends Component
     public function exportPdfStub(): void
     {
         // Step 5 stub: real PDF dossier generation implemented in Step 7.
-        Log::info('REMP assessment PDF dossier export requested (Step 5 stub).', [
+        Log::info('Assessment PDF dossier export requested (Step 5 stub).', [
             'assessment_id' => $this->assessment->id,
             'tenant_id' => $this->assessment->tenant_id,
             'user_id' => Auth::id(),
         ]);
 
-        session()->flash('status', 'PDF dossier export queued (stub — full PDF engine ships in Step 7).');
+        session()->flash('status', 'PDF dossier export queued (stub â€” full PDF engine ships in Step 7).');
     }
 
     public function render(TenantContext $tenantContext): View

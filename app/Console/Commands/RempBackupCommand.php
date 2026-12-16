@@ -42,7 +42,7 @@ class RempBackupCommand extends Command
             'tables' => [],
         ];
 
-        $tables = ['tenants', 'states', 'lgas', 'wards', 'communities', 'public_reports', 'field_visits', 'assessments', 'recommendations', 'cost_estimates', 'prioritisation_runs', 'investment_plans'];
+        $tables = ['tenants', 'states', 'lgas', 'wards', 'communities', 'field_visits', 'assessments', 'recommendations', 'cost_estimates', 'prioritisation_runs', 'investment_plans'];
         foreach ($tables as $table) {
             try {
                 $manifest['tables'][$table] = DB::table($table)->count();

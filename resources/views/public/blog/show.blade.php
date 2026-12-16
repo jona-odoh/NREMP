@@ -1,5 +1,5 @@
 @php
-    $seoTitle = ($post->meta_title ?: $post->title) . ' — REMP v2.0';
+    $seoTitle = ($post->meta_title ?: $post->title) . ' — Rural Electrification Decision Support System';
     $seoDescription = $post->meta_description ?: $post->excerpt;
     $ogImage = $post->featured_image ? asset('storage/' . $post->featured_image) : null;
 @endphp
@@ -30,7 +30,7 @@
                 </h1>
 
                 <p class="text-sm text-muted">
-                    {{ $post->author->name ?? 'REMP Editorial' }}, {{ $post->published_at?->format('j F Y') }}, {{ $post->reading_time_minutes }} min read, {{ number_format($views) }} views
+                    {{ $post->author->name ?? 'Editorial Desk' }}, {{ $post->published_at?->format('j F Y') }}, {{ $post->reading_time_minutes }} min read, {{ number_format($views) }} views
                 </p>
 
                 <div class="pt-2">
@@ -73,8 +73,8 @@
 
             <!-- Plain Author Box -->
             <div class="space-y-1">
-                <p class="font-display text-sm font-bold text-night-900 dark:text-white">{{ $post->author->name ?? 'REMP Editorial' }}</p>
-                <p class="text-xs text-muted">National Rural Electrification Needs Assessment and Planning Platform</p>
+                <p class="font-display text-sm font-bold text-night-900 dark:text-white">{{ $post->author->name ?? 'Editorial Desk' }}</p>
+                <p class="text-xs text-muted">Rural Electrification Decision Support System</p>
             </div>
 
             @if($related->isNotEmpty())
@@ -100,13 +100,13 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
                 <h2 class="font-display text-2xl font-bold sm:text-4xl">Start planning for your State</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Provision a 14-day free trial workspace with no card required.</p>
+                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Request a guided walkthrough and discuss a tailored deployment for your agency.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('onboarding.register') }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400">
-                        Start Free Trial
+                    <a href="{{ route('contact', ['subject' => 'Pricing Negotiation / Demo Request']) }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400">
+                        Request a Demo
                     </a>
-                    <a href="{{ route('pricing') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800">
-                        See Pricing
+                    <a href="{{ route('contact') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800">
+                        Contact Us
                     </a>
                 </div>
             </div>

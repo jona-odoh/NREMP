@@ -32,8 +32,8 @@ class TenantUserInvitation extends Notification implements ShouldQueue
         $portalUrl = url('/'.$this->tenant->slug.'/dashboard');
 
         return (new MailMessage)
-            ->subject("Invitation to {$this->tenant->name} — REMP Portal")
-            ->greeting('Welcome to REMP v2.0')
+            ->subject("Invitation to {$this->tenant->name} â€” Rural Electrification Decision Support System")
+            ->greeting('Welcome to Rural Electrification Decision Support System')
             ->line("You have been invited to join {$this->tenant->name} as {$this->role->value}.")
             ->line("Temporary Password: {$this->temporaryPassword}")
             ->action('Access State Portal', $portalUrl)

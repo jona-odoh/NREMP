@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\CreatePublicReport;
 use App\Enums\ReportExportFormat;
 use App\Enums\ReportExportStatus;
 use App\Enums\ReportExportType;
@@ -26,7 +25,7 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-test('REMP v2.0 full end-to-end flow: Tenant -> Report -> Verify -> Visit -> Verify -> Assessment -> Recommendation+Cost -> Prioritisation -> Plan -> Community Dossier PDF', function () {
+test('REDSS full end-to-end flow: Tenant -> Field Visit -> Verify -> Assessment -> Recommendation+Cost -> Prioritisation -> Plan -> Community Dossier PDF', function () {
     Storage::fake('public');
 
     $this->seed(RoleSeeder::class);
@@ -77,40 +76,13 @@ test('REMP v2.0 full end-to-end flow: Tenant -> Report -> Verify -> Visit -> Ver
     $analyst = User::factory()->create(['tenant_id' => $tenant->id, 'state_id' => $state->id]);
     $analyst->assignRole(UserRole::EnergyAnalyst->value);
 
-    // 2. Public Report (Step 2)
-    $reportResult = app(CreatePublicReport::class)->execute([
-        'tenant_id' => $tenant->id,
-        'state_id' => $state->id,
-        'lga_id' => $lga->id,
-        'ward_id' => $ward->id,
-        'community_id' => $community->id,
-        'reporter_name' => 'Chief Musa',
-        'reporter_phone' => '08031234567',
-        'reporter_type' => 'community_leader',
-        'has_electricity' => false,
-        'electricity_source' => 'none',
-        'outage_frequency' => 'daily',
-        'main_challenge' => 'Complete lack of grid access affecting clinic and school.',
-        'priority_need' => 'health_centre',
-        'households_affected' => 350,
-        'has_school' => true,
-        'has_health_centre' => true,
-        'has_water_pump' => true,
-        'has_market' => true,
-    ]);
-    $report = $reportResult['report'];
-
-    // 3. Verify Public Report (Step 3 — LGA Officer)
-    $verifiedReport = app(VerificationService::class)->verifyReport($lgaOfficer, $report, 'Confirmed by LGA desk.');
-
-    // 4. Create & Submit Field Visit (Step 3 — Field Collector)
+    // 2. Create & Submit Field Visit (Field Collector)
     $fieldService = app(FieldCollectionService::class);
     $visit = $fieldService->createVisit($collector, [
         'state_id' => $state->id,
         'lga_id' => $lga->id,
         'ward_id' => $ward->id,
         'community_id' => $community->id,
-        'public_report_id' => $verifiedReport->id,
         'visit_date' => now()->toDateString(),
         'households_counted' => 360,
         'has_school_verified' => true,
@@ -126,14 +98,13 @@ test('REMP v2.0 full end-to-end flow: Tenant -> Report -> Verify -> Visit -> Ver
     ]);
     $submittedVisit = $fieldService->submitVisit($collector, $visit);
 
-    // 5. Verify Field Visit (Step 3 — LGA Officer)
+    // 3. Verify Field Visit (LGA Officer)
     $verifiedVisit = app(VerificationService::class)->verifyVisit($lgaOfficer, $submittedVisit, 'Field photos and counts verified.');
 
-    // 6. Energy Needs Assessment (Step 5 — Energy Analyst)
+    // 4. Energy Needs Assessment (Energy Analyst)
     $assessment = app(AssessmentService::class)->createAssessment($analyst, [
         'community_id' => $community->id,
         'field_visit_id' => $verifiedVisit->id,
-        'public_report_id' => $verifiedReport->id,
         'households' => 360,
         'settlement_density' => 'clustered',
         'has_electricity' => false,
@@ -178,9 +149,7 @@ test('REMP v2.0 full end-to-end flow: Tenant -> Report -> Verify -> Visit -> Ver
     );
 
     // Assert full end-to-end linkage chain is intact
-    expect($verifiedReport->community_id)->toBe($community->id)
-        ->and($verifiedVisit->community_id)->toBe($community->id)
-        ->and($verifiedVisit->public_report_id)->toBe($verifiedReport->id)
+    expect($verifiedVisit->community_id)->toBe($community->id)
         ->and($assessment->community_id)->toBe($community->id)
         ->and($assessment->field_visit_id)->toBe($verifiedVisit->id)
         ->and($recommendation->community_id)->toBe($community->id)

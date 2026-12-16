@@ -208,12 +208,12 @@ class ErrorLogService
         };
 
         $payload = [
-            'username' => 'REMP Error Monitor',
+            'username' => 'Decision Support System Error Monitor',
             'embeds' => [[
                 'title' => sprintf('%s [%s] %s', $icon, strtoupper($levelName), Str::limit($log->message, 200, '...')),
                 'color' => $color,
                 'fields' => [
-                    ['name' => 'App', 'value' => "REMP v2.0 ({$env})", 'inline' => true],
+                    ['name' => 'App', 'value' => "Rural Electrification Decision Support System ({$env})", 'inline' => true],
                     ['name' => 'Level', 'value' => strtoupper($levelName), 'inline' => true],
                     ['name' => 'Occurrences', 'value' => "x{$log->occurrence_count} occurred", 'inline' => true],
                     ['name' => 'Message', 'value' => Str::limit($log->message, 500, '...'), 'inline' => false],
@@ -221,7 +221,7 @@ class ErrorLogService
                     ['name' => 'URL', 'value' => $log->url ? ($log->method ? "{$log->method} " : '').$log->url : 'Console / Queue', 'inline' => false],
                     ['name' => 'Time', 'value' => now()->timezone('Africa/Lagos')->format('Y-m-d H:i:s').' WAT', 'inline' => true],
                 ],
-                'footer' => ['text' => 'REMP Error Monitor • View: /super-admin/error-logs'],
+                'footer' => ['text' => 'Decision Support System Error Monitor • View: /super-admin/error-logs'],
                 'timestamp' => now()->toIso8601String(),
             ]],
         ];

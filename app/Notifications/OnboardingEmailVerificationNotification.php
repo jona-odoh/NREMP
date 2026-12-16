@@ -21,7 +21,7 @@ class OnboardingEmailVerificationNotification extends RempNotification
 
     public function body(): string
     {
-        return "Welcome to REMP v2.0! Verify your email address to activate your {$this->tenantName} workspace (link expires in 24 hours).";
+        return "Welcome to Rural Electrification Decision Support System! Verify your email address to activate your {$this->tenantName} workspace (link expires in 24 hours).";
     }
 
     public function actionUrl(): string

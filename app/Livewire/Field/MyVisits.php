@@ -18,7 +18,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Field Visits — REMP')]
+#[Title('Field Visits — Rural Electrification Decision Support System')]
 class MyVisits extends Component
 {
     use WithPagination;

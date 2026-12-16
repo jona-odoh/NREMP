@@ -23,7 +23,7 @@
                 ['state_id', 'integer', 'No', 'Filter by State ID'],
                 ['lga_id', 'integer', 'No', 'Filter by LGA ID'],
                 ['frd_level', 'string', 'No', 'critical, high, moderate, low, unassessed'],
-                ['per_page', 'integer', 'No', 'Results per page (1–50, default 20)'],
+                ['per_page', 'integer', 'No', 'Results per page (1â€“50, default 20)'],
             ],
             'curl' => "curl -H \"Authorization: Bearer YOUR_TOKEN\" -H \"Accept: application/json\" \"{$baseUrl}/communities?per_page=20\"",
             'response' => "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Obehira\",\n      \"state\": \"Kogi\",\n      \"lga\": \"Okene\",\n      \"ward\": \"Bariki\",\n      \"latitude\": 7.55,\n      \"longitude\": 6.23,\n      \"households\": 350,\n      \"electrification_status\": \"active\",\n      \"frd_score\": 82.0,\n      \"frd_level\": \"critical\"\n    }\n  ],\n  \"meta\": { \"current_page\": 1, \"per_page\": 20, \"total\": 10 }\n}",
@@ -50,7 +50,7 @@
             'desc' => 'Calculated and approved community energy demand assessments.',
             'params' => [
                 ['community_id', 'integer', 'No', 'Filter by Community ID'],
-                ['per_page', 'integer', 'No', 'Results per page (1–50)'],
+                ['per_page', 'integer', 'No', 'Results per page (1â€“50)'],
             ],
             'curl' => "curl -H \"Authorization: Bearer YOUR_TOKEN\" -H \"Accept: application/json\" \"{$baseUrl}/assessments\"",
             'response' => "{\n  \"data\": [\n    { \"id\": 5, \"community_id\": 1, \"community\": \"Obehira\", \"demand_kw\": 70.0, \"energy_kwh\": 420.0, \"frd_score\": 82.0, \"frd_level\": \"critical\", \"date\": \"2026-12-12\" }\n  ],\n  \"meta\": { \"current_page\": 1, \"per_page\": 20, \"total\": 5 }\n}",
@@ -64,7 +64,7 @@
             'desc' => 'Technical electrification solution sizing and CAPEX cost estimates.',
             'params' => [
                 ['community_id', 'integer', 'No', 'Filter by Community ID'],
-                ['per_page', 'integer', 'No', 'Results per page (1–50)'],
+                ['per_page', 'integer', 'No', 'Results per page (1â€“50)'],
             ],
             'curl' => "curl -H \"Authorization: Bearer YOUR_TOKEN\" -H \"Accept: application/json\" \"{$baseUrl}/recommendations\"",
             'response' => "{\n  \"data\": [\n    { \"id\": 5, \"community\": \"Obehira\", \"solution\": \"solar_hybrid_mini_grid\", \"system_size_kw\": 87.5, \"battery_kwh\": 630.0, \"grand_total\": 45500000, \"cost_per_household\": 130000, \"feasibility\": 88.0, \"confidence\": 90.0 }\n  ],\n  \"meta\": { \"current_page\": 1, \"per_page\": 20, \"total\": 5 }\n}",
@@ -78,7 +78,7 @@
             'desc' => 'Ranked priority list from published runs only. Requesting a draft run returns HTTP 403.',
             'params' => [
                 ['run_id', 'integer', 'No', 'Published Prioritisation Run ID (defaults to latest published)'],
-                ['per_page', 'integer', 'No', 'Results per page (1–50)'],
+                ['per_page', 'integer', 'No', 'Results per page (1â€“50)'],
             ],
             'curl' => "curl -H \"Authorization: Bearer YOUR_TOKEN\" -H \"Accept: application/json\" \"{$baseUrl}/prioritisation\"",
             'response' => "{\n  \"data\": [\n    { \"rank\": 1, \"community\": \"Obehira\", \"state\": \"Kogi\", \"lga\": \"Okene\", \"frd_score\": 82.0, \"total_score\": 78.4, \"grand_total\": 45500000 }\n  ],\n  \"meta\": { \"current_page\": 1, \"per_page\": 20, \"total\": 5 }\n}",
@@ -98,14 +98,14 @@
 @endphp
 
 <x-public-layout
-    title="Partner API Documentation — REMP v2.0"
-    description="Read-only, anonymised REST API documentation for REMP v2.0 development partners and mini-grid developers."
+    title="Partner API Documentation â€” Rural Electrification Decision Support System"
+    description="Read-only, anonymised REST API documentation for Rural Electrification Decision Support System development partners and mini-grid developers."
 >
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div class="mb-8 space-y-2">
-            <x-badge variant="sky">REMP Partner API v1 &middot; Read-Only &middot; Rate Limited 60/min</x-badge>
+            <x-badge variant="sky">Decision Support System Partner API v1 &middot; Read-Only &middot; Rate Limited 60/min</x-badge>
             <h1 class="font-display text-3xl font-bold text-ink dark:text-white">Partner API Documentation</h1>
-            <p class="text-sm text-muted">Use your Sanctum Bearer token in curl or your data pipeline — no in-browser try-it client is included in v2.0.</p>
+            <p class="text-sm text-muted">Use your Sanctum Bearer token in curl or your data pipeline â€” no in-browser try-it client is included in v2.0.</p>
         </div>
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -150,11 +150,11 @@
                     </p>
                     <pre class="overflow-x-auto rounded-button bg-night-900 p-3 font-mono text-xs text-white">Authorization: Bearer &lt;your-personal-access-token&gt;</pre>
                     <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-muted pt-1">
-                        <li><code class="font-mono text-power-700">read:communities</code> — Communities &amp; FRD status</li>
-                        <li><code class="font-mono text-power-700">read:assessments</code> — Demand &amp; energy assessments</li>
-                        <li><code class="font-mono text-power-700">read:recommendations</code> — Solution sizing &amp; CAPEX</li>
-                        <li><code class="font-mono text-power-700">read:prioritisation</code> — Published priority rankings</li>
-                        <li><code class="font-mono text-power-700">read:reports-anonymised</code> — State summaries</li>
+                        <li><code class="font-mono text-power-700">read:communities</code> â€” Communities &amp; FRD status</li>
+                        <li><code class="font-mono text-power-700">read:assessments</code> â€” Demand &amp; energy assessments</li>
+                        <li><code class="font-mono text-power-700">read:recommendations</code> â€” Solution sizing &amp; CAPEX</li>
+                        <li><code class="font-mono text-power-700">read:prioritisation</code> â€” Published priority rankings</li>
+                        <li><code class="font-mono text-power-700">read:reports-anonymised</code> â€” State summaries</li>
                     </ul>
                 </x-card>
 

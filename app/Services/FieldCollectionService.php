@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\AccessRoadType;
 use App\Enums\DraftSyncStatus;
-use App\Enums\ReportStatus;
 use App\Enums\SecurityStatus;
 use App\Enums\SettlementDensity;
 use App\Enums\TerrainType;
@@ -14,7 +13,6 @@ use App\Enums\VisitStatus;
 use App\Models\Community;
 use App\Models\FieldDraft;
 use App\Models\FieldVisit;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\User;
 use App\Models\VerificationLog;
@@ -28,10 +26,40 @@ use Illuminate\Validation\ValidationException;
 
 class FieldCollectionService
 {
+    public const NIGERIA_MIN_LAT = 4.0;
+
+    public const NIGERIA_MAX_LAT = 14.0;
+
+    public const NIGERIA_MIN_LNG = 2.5;
+
+    public const NIGERIA_MAX_LNG = 15.0;
+
     public function __construct(
-        private readonly PublicReportingService $reportingService,
         private readonly TenantContext $tenantContext,
     ) {}
+
+    /**
+     * @return array{latitude: float|null, longitude: float|null, location_accuracy_m: int|null}
+     */
+    public function validateGps(?float $latitude, ?float $longitude, ?int $accuracy = null): array
+    {
+        if (
+            $latitude === null
+            || $longitude === null
+            || $latitude < self::NIGERIA_MIN_LAT
+            || $latitude > self::NIGERIA_MAX_LAT
+            || $longitude < self::NIGERIA_MIN_LNG
+            || $longitude > self::NIGERIA_MAX_LNG
+        ) {
+            return ['latitude' => null, 'longitude' => null, 'location_accuracy_m' => null];
+        }
+
+        return [
+            'latitude' => round($latitude, 7),
+            'longitude' => round($longitude, 7),
+            'location_accuracy_m' => $accuracy,
+        ];
+    }
 
     /**
      * Returns a FieldVisit query scoped to the user's role and assignments.
@@ -112,7 +140,7 @@ class FieldCollectionService
             ? (int) $data['tenant_id']
             : ($this->tenantContext->id() ?? $collector->tenant_id ?? $state->tenant_id);
 
-        $gps = $this->reportingService->validateGps(
+        $gps = $this->validateGps(
             isset($data['gps_latitude']) && $data['gps_latitude'] !== '' ? (float) $data['gps_latitude'] : null,
             isset($data['gps_longitude']) && $data['gps_longitude'] !== '' ? (float) $data['gps_longitude'] : null,
             isset($data['gps_accuracy_m']) && $data['gps_accuracy_m'] !== '' ? (int) $data['gps_accuracy_m'] : null,
@@ -164,12 +192,6 @@ class FieldCollectionService
                 'evidence_photos' => is_array($data['evidence_photos'] ?? null) ? array_slice($data['evidence_photos'], 0, 5) : [],
                 'submitted_at' => $submit ? now() : null,
             ]);
-
-            if ($visit->public_report_id !== null) {
-                PublicReport::withoutGlobalScope(TenantScope::class)
-                    ->where('id', $visit->public_report_id)
-                    ->update(['field_visit_id' => $visit->id]);
-            }
 
             return $visit;
         });
@@ -248,7 +270,7 @@ class FieldCollectionService
         ])->all();
 
         if (isset($data['gps_latitude']) || isset($data['gps_longitude'])) {
-            $gps = $this->reportingService->validateGps(
+            $gps = $this->validateGps(
                 isset($data['gps_latitude']) && $data['gps_latitude'] !== '' ? (float) $data['gps_latitude'] : null,
                 isset($data['gps_longitude']) && $data['gps_longitude'] !== '' ? (float) $data['gps_longitude'] : null,
                 isset($data['gps_accuracy_m']) && $data['gps_accuracy_m'] !== '' ? (int) $data['gps_accuracy_m'] : null,
@@ -367,10 +389,6 @@ class FieldCollectionService
             ? (int) $draftData['community_id']
             : (isset($payload['community_id']) && $payload['community_id'] !== '' ? (int) $payload['community_id'] : null);
 
-        $publicReportId = isset($draftData['public_report_id']) && $draftData['public_report_id'] !== ''
-            ? (int) $draftData['public_report_id']
-            : (isset($payload['public_report_id']) && $payload['public_report_id'] !== '' ? (int) $payload['public_report_id'] : null);
-
         $lgaId = isset($payload['lga_id']) && $payload['lga_id'] !== '' ? (int) $payload['lga_id'] : null;
         if ($lgaId === null && $communityId !== null) {
             $community = Community::withoutGlobalScope(TenantScope::class)->find($communityId);
@@ -384,7 +402,7 @@ class FieldCollectionService
         $tenantId = $this->tenantContext->id() ?? $user->tenant_id;
         $stateId = $user->state_id ?? (isset($payload['state_id']) ? (int) $payload['state_id'] : null);
 
-        $conflict = $this->detectDraftConflict($user, $tenantId, $communityId, $publicReportId, $payload);
+        $conflict = $this->detectDraftConflict($tenantId, $communityId, $payload);
 
         $syncStatus = $conflict !== null ? DraftSyncStatus::Conflict : DraftSyncStatus::Synced;
 
@@ -398,7 +416,7 @@ class FieldCollectionService
                 'state_id' => $stateId,
                 'payload' => $payload,
                 'community_id' => $communityId,
-                'public_report_id' => $publicReportId,
+                'public_report_id' => null,
                 'last_synced_at' => now(),
                 'sync_status' => $syncStatus,
                 'conflict_data' => $conflict,
@@ -417,10 +435,8 @@ class FieldCollectionService
      * @return array<string, mixed>|null
      */
     private function detectDraftConflict(
-        User $user,
         ?int $tenantId,
         ?int $communityId,
-        ?int $publicReportId,
         array $payload,
     ): ?array {
         $draftDate = isset($payload['visit_date']) && $payload['visit_date'] !== ''
@@ -449,31 +465,6 @@ class FieldCollectionService
                     'verified_date' => $verifiedDate,
                     'officer_name' => $officerName,
                     'message' => "Conflict: {$communityName} was already verified on {$verifiedDate} by {$officerName}. Your draft was saved as Conflict.",
-                ];
-            }
-        }
-
-        if ($publicReportId !== null) {
-            $verifiedReport = PublicReport::withoutGlobalScope(TenantScope::class)
-                ->where('id', $publicReportId)
-                ->where('status', ReportStatus::Verified)
-                ->where(function ($q) use ($user): void {
-                    $q->whereNull('verified_by')->orWhere('verified_by', '!=', $user->id);
-                })
-                ->with('verifier')
-                ->first();
-
-            if ($verifiedReport !== null) {
-                $officerName = $verifiedReport->verifier->name ?? 'an officer';
-                $verifiedDate = $verifiedReport->verified_at?->format('Y-m-d') ?? now()->format('Y-m-d');
-
-                return [
-                    'type' => 'verified_report_exists',
-                    'public_report_id' => $verifiedReport->id,
-                    'tracking_code' => $verifiedReport->tracking_code,
-                    'verified_date' => $verifiedDate,
-                    'officer_name' => $officerName,
-                    'message' => "Conflict: Report {$verifiedReport->tracking_code} was already verified on {$verifiedDate} by {$officerName}. Your draft was saved as Conflict.",
                 ];
             }
         }

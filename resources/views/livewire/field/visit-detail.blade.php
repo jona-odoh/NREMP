@@ -49,12 +49,6 @@
                             {{ $visit->has_grid_nearby ? 'Yes (' . ($visit->grid_distance_km ?? '?') . ' km)' : 'No nearby grid' }}
                         </dd>
                     </div>
-                    <div>
-                        <dt class="text-xs text-muted">Linked Public Report</dt>
-                        <dd class="mt-0.5 font-mono text-xs text-ink dark:text-white">
-                            {{ $visit->publicReport?->tracking_code ?? 'Proactive Visit' }}
-                        </dd>
-                    </div>
                     @if($visit->notes)
                         <div class="sm:col-span-2">
                             <dt class="text-xs text-muted">Notes</dt>

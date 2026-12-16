@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Federal Platform Dashboard — REMP')]
+#[Title('Federal Platform Dashboard — Rural Electrification Decision Support System')]
 class Dashboard extends Component
 {
     public string $search = '';

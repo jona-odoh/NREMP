@@ -1,9 +1,9 @@
 {!! '<' . '?xml version="1.0" encoding="UTF-8"?' . '>' !!}
 <rss version="2.0">
     <channel>
-        <title>REMP v2.0 — News and Insights</title>
+        <title>Rural Electrification Decision Support System — News and Insights</title>
         <link>{{ $appUrl }}/blog</link>
-        <description>National Rural Electrification Needs Assessment and Planning Platform updates for Nigeria.</description>
+        <description>Rural Electrification Decision Support System updates and field insights for Nigeria.</description>
         <language>en-ng</language>
         @foreach($posts as $post)
         <item>

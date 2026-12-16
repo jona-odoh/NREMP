@@ -7,7 +7,6 @@ use App\Models\Assessment;
 use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\Lga;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\Tenant;
 use App\Models\User;
@@ -111,11 +110,7 @@ it('evaluates all 6 recommendation decision-tree branches accurately and always 
         'community_id' => $community->id, 'assessor_id' => $user->id,
         'households' => 120, 'total_demand_kw' => 25.0, 'daily_energy_kwh' => 100.0,
     ]);
-    $rep6 = PublicReport::factory()->create([
-        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
-        'community_id' => $community->id, 'priority_need' => PriorityNeed::WaterPumping,
-    ]);
-    $r6 = $service->evaluate($a6, null, $rep6);
+    $r6 = $service->evaluate($a6, null, PriorityNeed::WaterPumping);
     expect($r6['solution_type'])->toBe(SolutionType::SolarWaterPumping)
         ->and($r6['alternative_solution_type'])->not->toBe($r6['solution_type']);
 });

@@ -1,10 +1,10 @@
 @php
-    $contactEmail = config('mail.from.address', 'hello@remp.com.ng');
+    $contactEmail = config('mail.from.address', 'hello@redss.com.ng');
 @endphp
 
 <x-public-layout
-    title="Terms and Conditions — REMP v2.0"
-    description="Terms of service governing government, partner, and public use of REMP v2.0."
+    title="Terms and Conditions — Rural Electrification Decision Support System"
+    description="Terms of service governing government and partner use of the Rural Electrification Decision Support System."
 >
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
@@ -12,7 +12,7 @@
                 <h1 class="font-display text-3xl font-bold text-night-900 dark:text-white sm:text-4xl">Terms and Conditions</h1>
                 <p class="text-sm text-muted">Last updated: December 2026</p>
                 <p class="text-base text-muted">
-                    These Terms of Service govern access to {{ config('app.name', 'REMP') }} (REMP v2.0) by public reporters, State agencies, Federal planners, and development partners.
+                    These Terms of Service govern access to the Rural Electrification Decision Support System by authorised State agencies, Federal planners, field teams, and development partners.
                 </p>
             </div>
 
@@ -20,7 +20,7 @@
                 <section id="acceptance" class="space-y-2">
                     <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Acceptance and Service Scope</h2>
                     <p>
-                        By registering a workspace or submitting a community report, you agree to these terms and our <a href="{{ route('privacy') }}" class="font-medium text-power-800 underline dark:text-power-100">Privacy Policy</a>. REMP provides rural electrification needs intake, verification, engineering demand assessment, costing, and investment planning tools.
+                        By accessing a workspace in the System, you agree to these terms and our <a href="{{ route('privacy') }}" class="font-medium text-power-800 underline dark:text-power-100">Privacy Policy</a>. Data is collected by authorised field teams and government partners only. We do not accept public reports.
                     </p>
                 </section>
 
@@ -31,31 +31,31 @@
                     </p>
                 </section>
 
-                <section id="refunds" class="space-y-2">
-                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Subscriptions, Payments, and Refunds</h2>
+                <section id="contracts" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Negotiated Agreements and Refunds</h2>
                     <p>
-                        New workspaces receive a 14-day Free Trial with no payment card required. Paid subscriptions are billed in Nigerian Naira (&#8358;) via Paystack. Full refunds are available within 7 calendar days if no assessments or recommendations have been generated. See our full <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Refund Policy</a>.
+                        Engagement terms and commercial fees are negotiated per client under a separate agreement. Refunds, if applicable, are as per that agreement. Contact us via <a href="{{ route('contact') }}" class="font-medium text-power-800 underline dark:text-power-100">Contact</a> for billing enquiries, or review our <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Refund Policy</a>.
                     </p>
                 </section>
 
                 <section id="termination" class="space-y-2">
                     <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Termination and 30-Day Data Export</h2>
                     <p>
-                        You may cancel your subscription at any time from Billing. Upon cancellation or suspension for non-payment, your workspace remains accessible in read-only mode for <strong>30 calendar days</strong> so authorised admins can export reports, assessments, and plans in PDF, Excel, or CSV format before archival.
+                        Upon termination of a client agreement, your workspace remains accessible in read-only mode for <strong>30 calendar days</strong> so authorised admins can export field records, assessments, and plans in PDF, Excel, or CSV format before archival.
                     </p>
                 </section>
 
                 <section id="liability" class="space-y-2">
                     <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Liability</h2>
                     <p>
-                        REMP is provided on an <em>as-is</em> basis as a planning support tool. Cost estimates use configurable Naira templates and do not constitute a binding contractor bid or guarantee of project funding.
+                        The System is provided on an <em>as-is</em> basis as a planning support tool. Cost estimates use configurable Naira templates and do not constitute a binding contractor bid or guarantee of project funding.
                     </p>
                 </section>
 
                 <section id="governing-law" class="space-y-2">
                     <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Governing Law and Contact</h2>
                     <p>
-                        These terms are governed by the laws of the Federal Republic of Nigeria. For legal or billing inquiries, contact <a href="mailto:{{ $contactEmail }}" class="font-medium text-power-800 underline dark:text-power-100">{{ $contactEmail }}</a>.
+                        These terms are governed by the laws of the Federal Republic of Nigeria. For legal or contract inquiries, contact <a href="mailto:{{ $contactEmail }}" class="font-medium text-power-800 underline dark:text-power-100">{{ $contactEmail }}</a>.
                     </p>
                 </section>
             </div>

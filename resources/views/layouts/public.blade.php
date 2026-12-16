@@ -1,6 +1,6 @@
 @props([
-    'title' => config('app.name', 'REMP') . ' — National Rural Electrification Platform',
-    'description' => 'National Rural Electrification Needs Assessment and Planning Platform for Nigeria.',
+    'title' => config('app.name', 'Rural Electrification Decision Support System'),
+    'description' => 'Rural Electrification Decision Support System for needs assessment, demand modelling, and investment planning across Nigeria.',
     'ogImage' => null,
     'showRssLink' => false,
 ])
@@ -17,7 +17,7 @@
         <meta property="og:image" content="{{ $ogImage }}">
     @endif
     @if($showRssLink)
-        <link rel="alternate" type="application/rss+xml" title="REMP News and Insights RSS" href="{{ route('blog.feed') }}">
+        <link rel="alternate" type="application/rss+xml" title="Rural Electrification Decision Support System News RSS" href="{{ route('blog.feed') }}">
     @endif
     <title>{{ $title }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,12 +35,12 @@
     </a>
 
     @php
+        $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
         $navLinks = [
             ['label' => 'Home', 'route' => 'home', 'href' => route('home'), 'match' => request()->routeIs('home')],
             ['label' => 'How It Works', 'route' => 'how-it-works', 'href' => route('how-it-works'), 'match' => request()->routeIs('how-it-works')],
             ['label' => 'Features', 'route' => 'features', 'href' => route('features'), 'match' => request()->routeIs('features')],
             ['label' => 'Blog', 'route' => 'blog.index', 'href' => route('blog.index'), 'match' => request()->is('blog*')],
-            ['label' => 'Pricing', 'route' => 'pricing', 'href' => route('pricing'), 'match' => request()->routeIs('pricing')],
             ['label' => 'API Docs', 'route' => 'api-docs', 'href' => route('api-docs'), 'match' => request()->routeIs('api-docs')],
             ['label' => 'Contact', 'route' => 'contact', 'href' => route('contact'), 'match' => request()->routeIs('contact')],
         ];
@@ -53,8 +53,8 @@
         class="sticky top-0 z-40 border-b border-border bg-white transition-shadow dark:border-night-800 dark:bg-night-950"
     >
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-power-600 rounded-button">
-                <span class="font-display text-xl font-bold text-power-800 dark:text-white">REMP</span>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-power-600 rounded-button" aria-label="Rural Electrification Decision Support System Home">
+                <span class="font-display text-xl font-bold text-power-800 dark:text-white">REDSS</span>
                 <span class="h-2.5 w-2.5 rounded-full bg-sun-500" aria-hidden="true"></span>
             </a>
 
@@ -97,10 +97,10 @@
                         Login
                     </a>
                     <a
-                        href="{{ route('onboarding.register') }}"
+                        href="{{ $demoUrl }}"
                         class="hidden rounded-button bg-power-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600 sm:inline-flex"
                     >
-                        Start Free Trial
+                        Request a Demo
                     </a>
                 @endauth
 
@@ -145,7 +145,7 @@
                         <a href="{{ route('dashboard') }}" class="rounded-button bg-power-800 px-4 py-2.5 text-center text-sm font-semibold text-white">Open Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="rounded-button border border-border px-4 py-2.5 text-center text-sm font-medium text-ink dark:border-night-700 dark:text-white">Login</a>
-                        <a href="{{ route('onboarding.register') }}" class="rounded-button bg-power-800 px-4 py-2.5 text-center text-sm font-semibold text-white">Start Free Trial</a>
+                        <a href="{{ $demoUrl }}" class="rounded-button bg-power-800 px-4 py-2.5 text-center text-sm font-semibold text-white">Request a Demo</a>
                     @endauth
                 </div>
             </div>
@@ -160,11 +160,12 @@
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
             <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
                 <div class="space-y-1">
-                    <p class="font-display text-base font-bold text-power-800 dark:text-white">{{ config('app.name', 'REMP') }} — REMP</p>
+                    <p class="font-display text-base font-bold text-power-800 dark:text-white">Rural Electrification Decision Support System</p>
                     <p class="text-xs text-muted">
+                        We negotiate per client — tell us your State, Organisation, and number of LGAs and we will propose a plan.
                         Contact:
-                        <a href="mailto:{{ config('mail.from.address', 'hello@remp.com.ng') }}" class="font-medium text-power-800 underline dark:text-power-100">
-                            {{ config('mail.from.address', 'hello@remp.com.ng') }}
+                        <a href="mailto:{{ config('mail.from.address', 'hello@redss.com.ng') }}" class="font-medium text-power-800 underline dark:text-power-100">
+                            {{ config('mail.from.address', 'hello@redss.com.ng') }}
                         </a>
                     </p>
                 </div>
@@ -175,7 +176,6 @@
                     <a href="{{ route('features') }}" class="hover:text-power-800 transition">Features</a>
                     <a href="{{ route('blog.index') }}" class="hover:text-power-800 transition">Blog</a>
                     <a href="{{ route('blog.feed') }}" class="hover:text-power-800 transition">RSS</a>
-                    <a href="{{ route('pricing') }}" class="hover:text-power-800 transition">Pricing</a>
                     <a href="{{ route('api-docs') }}" class="hover:text-power-800 transition">API Docs</a>
                     <a href="{{ route('contact') }}" class="hover:text-power-800 transition">Contact</a>
                     <a href="{{ route('terms') }}" class="hover:text-power-800 transition">Terms</a>
@@ -183,13 +183,12 @@
                     <a href="{{ route('cookies') }}" class="hover:text-power-800 transition">Cookies</a>
                     <a href="{{ route('refund-policy') }}" class="hover:text-power-800 transition">Refund Policy</a>
                     <a href="{{ route('login') }}" class="hover:text-power-800 transition">Login</a>
-                    <a href="{{ route('onboarding.register') }}" class="hover:text-power-800 transition">Register</a>
                 </nav>
             </div>
 
             <div class="flex flex-col items-start justify-between gap-2 pt-4 text-xs text-muted sm:flex-row sm:items-center">
-                <p>&copy; 2026 REMP. All rights reserved. Version v2.0.</p>
-                <p>Photos: Unsplash / Pexels — illustrative, not REMP project photos. All REMP dashboard mockups are original.</p>
+                <p>&copy; 2026 Rural Electrification Decision Support System. All rights reserved. Version v2.0.</p>
+                <p>Photos: Unsplash / Pexels — illustrative, not project site photos. All dashboard mockups are original.</p>
             </div>
         </div>
     </footer>

@@ -14,7 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Assessment Parameters — REMP')]
+#[Title('Assessment Parameters — Rural Electrification Decision Support System')]
 class AssessmentParameters extends Component
 {
     public float $distribution_loss_margin = 0.10;

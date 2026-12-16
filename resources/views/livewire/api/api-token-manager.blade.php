@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <x-page-header title="Partner &amp; Developer API Tokens" subtitle="Create scoped, read-only Sanctum tokens for the REMP Partner API.">
+    <x-page-header title="Partner &amp; Developer API Tokens" subtitle="Create scoped, read-only Sanctum tokens for the Decision Support System Partner API.">
         <x-slot:actions>
             <a href="{{ route('api-docs') }}" target="_blank" class="rounded-button border border-border bg-card px-3.5 py-2 text-sm font-medium text-ink hover:bg-surface">View API Docs</a>
         </x-slot:actions>
@@ -33,7 +33,7 @@
                     @foreach($scopes as $scopeKey => $desc)
                         <label class="flex items-start gap-2 rounded-button border border-border p-2.5 text-xs">
                             <input type="checkbox" value="{{ $scopeKey }}" wire:model="selectedScopes" class="mt-0.5 rounded border-border text-power-800" />
-                            <span><strong class="font-mono">{{ $scopeKey }}</strong> — {{ $desc }}</span>
+                            <span><strong class="font-mono">{{ $scopeKey }}</strong> â€” {{ $desc }}</span>
                         </label>
                     @endforeach
                 </div>

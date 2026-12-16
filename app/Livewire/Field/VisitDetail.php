@@ -15,7 +15,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Field Visit Detail — REMP')]
+#[Title('Field Visit Detail — Rural Electrification Decision Support System')]
 class VisitDetail extends Component
 {
     public FieldVisit $visit;
@@ -27,7 +27,7 @@ class VisitDetail extends Component
     public function mount(FieldVisit $visit): void
     {
         $this->authorize('view', $visit);
-        $this->visit = $visit->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'publicReport', 'verificationLogs.actor']);
+        $this->visit = $visit->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'verificationLogs.actor']);
     }
 
     public function verify(VerifyFieldVisit $action): void
@@ -39,7 +39,7 @@ class VisitDetail extends Component
         /** @var User $actor */
         $actor = Auth::user();
         $this->visit = $action->execute($actor, $this->visit, $this->verification_note)
-            ->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'publicReport', 'verificationLogs.actor']);
+            ->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'verificationLogs.actor']);
 
         $this->verification_note = '';
         session()->flash('status', 'Field visit verified successfully.');
@@ -54,7 +54,7 @@ class VisitDetail extends Component
         /** @var User $actor */
         $actor = Auth::user();
         $this->visit = $verificationService->rejectVisit($actor, $this->visit, $this->rejection_reason)
-            ->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'publicReport', 'verificationLogs.actor']);
+            ->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'verificationLogs.actor']);
 
         $this->rejection_reason = '';
         session()->flash('status', 'Field visit rejected.');
@@ -65,7 +65,7 @@ class VisitDetail extends Component
         /** @var User $actor */
         $actor = Auth::user();
         $this->visit = $fieldService->recallVisit($actor, $this->visit)
-            ->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'publicReport', 'verificationLogs.actor']);
+            ->load(['state', 'lga', 'ward', 'community', 'collector', 'verifier', 'verificationLogs.actor']);
 
         session()->flash('status', 'Field visit recalled to draft.');
     }

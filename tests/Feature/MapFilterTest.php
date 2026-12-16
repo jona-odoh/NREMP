@@ -2,14 +2,12 @@
 
 use App\Enums\AssessmentStatus;
 use App\Enums\FrdLevel;
-use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Enums\VisitStatus;
 use App\Models\Assessment;
 use App\Models\Community;
 use App\Models\FieldVisit;
 use App\Models\Lga;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\Tenant;
 use App\Models\User;
@@ -62,9 +60,9 @@ it('filters map communities by FRD, status, search name, and combined criteria',
         'status' => AssessmentStatus::Calculated, 'frd_level' => FrdLevel::Critical, 'frd_score' => 82.0,
     ]);
 
-    PublicReport::factory()->create([
+    FieldVisit::factory()->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $okene->id, 'ward_id' => $ward->id,
-        'community_id' => $pendingComm->id, 'status' => ReportStatus::Pending,
+        'community_id' => $pendingComm->id, 'collector_id' => $admin->id, 'visit_status' => VisitStatus::Submitted,
     ]);
 
     Sanctum::actingAs($admin);

@@ -1,6 +1,6 @@
 <x-public-layout
-    :title="$tag->name . ' — News and Insights — REMP v2.0'"
-    :description="'Articles tagged ' . $tag->name . ' on REMP v2.0.'"
+    :title="$tag->name . ' â€” News and Insights â€” Rural Electrification Decision Support System'"
+    :description="'Articles tagged ' . $tag->name . ' on Rural Electrification Decision Support System.'"
     :showRssLink="true"
 >
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">

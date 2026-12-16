@@ -1,6 +1,6 @@
 <x-public-layout
-    title="Cookie Policy — REMP v2.0"
-    description="Essential cookies used by REMP v2.0. Zero advertising cookies and zero third-party analytics."
+    title="Cookie Policy — Rural Electrification Decision Support System"
+    description="Essential cookies used by the Rural Electrification Decision Support System. Zero advertising cookies and zero third-party analytics."
 >
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-10">
@@ -8,7 +8,7 @@
                 <h1 class="font-display text-3xl font-bold text-night-900 dark:text-white sm:text-4xl">Cookie Policy</h1>
                 <p class="text-sm text-muted">Last updated: December 2026</p>
                 <p class="text-base text-muted">
-                    REMP uses Essential Cookies only to keep authenticated sessions secure and remember your theme and consent choices. We use no advertising cookies and we use no third-party analytics in v2.0.
+                    The Rural Electrification Decision Support System uses Essential Cookies only to keep authenticated sessions secure and remember your theme and consent choices. We use no advertising cookies and we use no third-party analytics in v2.0.
                 </p>
             </div>
 
@@ -23,7 +23,7 @@
                     </thead>
                     <tbody class="divide-y divide-border bg-white dark:divide-night-800 dark:bg-night-900">
                         <tr>
-                            <td class="px-4 py-3 font-semibold text-ink dark:text-white">laravel_session / remp_session</td>
+                            <td class="px-4 py-3 font-semibold text-ink dark:text-white">laravel_session</td>
                             <td class="px-4 py-3 text-muted">Essential</td>
                             <td class="px-4 py-3 text-muted">Maintains your signed-in session and Livewire state.</td>
                         </tr>

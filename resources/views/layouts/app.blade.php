@@ -21,7 +21,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'REMP Portal' }}</title>
+    <title>{{ $title ?? 'Rural Electrification Decision Support System' }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,7 +73,7 @@
 
                 <div class="flex items-center gap-3">
                     <span x-show="!isOnline" style="display: none;" class="inline-flex items-center rounded-full bg-sun-100 px-2.5 py-1 text-xs font-semibold text-earth-700">
-                        Offline — drafts saved locally
+                        Offline â€” drafts saved locally
                     </span>
                     @auth
                         <livewire:notifications.notification-bell />
@@ -129,7 +129,7 @@
             <!-- Page Content -->
             <main class="flex-1 p-4 sm:p-6 lg:p-8">
                 <div x-show="justReconnected" style="display: none;" class="mb-4 flex items-center justify-between rounded-card border border-power-500/40 bg-power-50 px-4 py-2.5 text-xs font-semibold text-power-800 dark:bg-power-900/40 dark:text-power-100">
-                    <span>Back online — Sync now from Field Visits &amp; Drafts.</span>
+                    <span>Back online â€” Sync now from Field Visits &amp; Drafts.</span>
                     <button type="button" @click="justReconnected = false" class="underline">Dismiss</button>
                 </div>
 

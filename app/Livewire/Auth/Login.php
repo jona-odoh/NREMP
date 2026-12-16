@@ -16,7 +16,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.public')]
-#[Title('Sign In — REMP v2.0')]
+#[Title('Sign In â€” Rural Electrification Decision Support System')]
 class Login extends Component
 {
     public string $email = '';

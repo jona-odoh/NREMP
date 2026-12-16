@@ -14,7 +14,6 @@ use App\Models\Assessment;
 use App\Models\CostEstimate;
 use App\Models\CostTemplate;
 use App\Models\FieldVisit;
-use App\Models\PublicReport;
 use App\Models\Recommendation;
 use App\Models\User;
 use App\Scopes\TenantScope;
@@ -53,13 +52,12 @@ class RecommendationService
     public function evaluate(
         Assessment $assessment,
         ?FieldVisit $visit = null,
-        ?PublicReport $report = null,
+        ?PriorityNeed $priorityNeed = null,
         ?SolutionType $overrideSolution = null,
     ): array {
         $assessment->loadMissing('institutions');
 
         $visitModel = $visit ?? $assessment->fieldVisit;
-        $reportModel = $report ?? $assessment->publicReport;
 
         $demandKw = (float) $assessment->total_demand_kw;
         $dailyKwh = (float) $assessment->daily_energy_kwh;
@@ -78,8 +76,6 @@ class RecommendationService
             || $assessment->institutions->contains(fn ($i): bool => $i->institution_type === InstitutionType::HealthCentre);
         $hasProductive = (bool) ($visitModel->has_market_verified ?? $frdInput['has_market'] ?? false)
             || $assessment->institutions->contains(fn ($i): bool => $i->institution_type === InstitutionType::Market);
-
-        $priorityNeed = $reportModel?->priority_need;
 
         // Decision Tree (strict order, first match wins)
         $solution = SolutionType::SolarHybridMiniGrid;
@@ -234,8 +230,7 @@ class RecommendationService
         }
 
         $visit = $assessment->fieldVisit;
-        $report = $assessment->publicReport;
-        $eval = $this->evaluate($assessment, $visit, $report, $overrideSolution);
+        $eval = $this->evaluate($assessment, $visit, null, $overrideSolution);
 
         $notes = $overrideSolution !== null
             ? 'Analyst solution override: '.trim((string) $overrideReason)

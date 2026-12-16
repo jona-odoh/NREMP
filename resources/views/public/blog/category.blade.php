@@ -1,6 +1,6 @@
 <x-public-layout
-    :title="$category->name . ' — News and Insights — REMP v2.0'"
-    :description="$category->description ?: 'Articles in ' . $category->name . ' on REMP v2.0.'"
+    :title="$category->name . ' â€” News and Insights â€” Rural Electrification Decision Support System'"
+    :description="$category->description ?: 'Articles in ' . $category->name . ' on Rural Electrification Decision Support System.'"
     :showRssLink="true"
 >
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950">

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\File;
 uses(RefreshDatabase::class);
 
 test('public pages contain no text-sun-500 contrast violations, no fake testimonials, no unsupported claims, and no fake phone numbers', function () {
-    $pages = ['/', '/how-it-works', '/features', '/blog', '/pricing', '/contact', '/terms', '/privacy', '/cookies', '/refund-policy'];
+    $pages = ['/', '/how-it-works', '/features', '/blog', '/contact', '/terms', '/privacy', '/cookies', '/refund-policy'];
 
     foreach ($pages as $uri) {
         $html = (string) $this->get($uri)->assertOk()->getContent();
@@ -29,7 +29,6 @@ test('public pages contain no text-sun-500 contrast violations, no fake testimon
         resource_path('views/public/landing.blade.php'),
         resource_path('views/public/how-it-works.blade.php'),
         resource_path('views/public/features.blade.php'),
-        resource_path('views/public/pricing.blade.php'),
         resource_path('views/public/contact.blade.php'),
         resource_path('views/public/terms.blade.php'),
         resource_path('views/public/privacy.blade.php'),

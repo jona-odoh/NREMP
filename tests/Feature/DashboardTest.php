@@ -7,7 +7,6 @@ use App\Models\CostEstimate;
 use App\Models\CostTemplate;
 use App\Models\FieldVisit;
 use App\Models\Lga;
-use App\Models\PublicReport;
 use App\Models\Recommendation;
 use App\Models\State;
 use App\Models\Tenant;
@@ -57,15 +56,11 @@ test('federal, state, lga, collector dashboards return strictly scoped KPIs and 
     $template = CostTemplate::factory()->create(['tenant_id' => null, 'state_id' => null]);
 
     // Kogi data
-    $reportKogi = PublicReport::factory()->create([
-        'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $lgaKogi->id, 'ward_id' => $wardKogi->id,
-        'community_id' => $commKogi->id, 'status' => 'pending',
-    ]);
-    FieldVisit::factory()->create([
+    $visitVerified = FieldVisit::factory()->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $lgaKogi->id, 'ward_id' => $wardKogi->id,
         'community_id' => $commKogi->id, 'collector_id' => $collector1->id, 'visit_status' => 'verified',
     ]);
-    FieldVisit::factory()->create([
+    $visitSubmitted = FieldVisit::factory()->create([
         'tenant_id' => $kogiTenant->id, 'state_id' => $kogi->id, 'lga_id' => $lgaKogi->id, 'ward_id' => $wardKogi->id,
         'community_id' => $commKogi->id, 'collector_id' => $collector2->id, 'visit_status' => 'submitted',
     ]);
@@ -119,7 +114,7 @@ test('federal, state, lga, collector dashboards return strictly scoped KPIs and 
     expect($colDash['kpis']['my_visits'])->toBe(1)
         ->and($colDash['kpis']['verified'])->toBe(1);
 
-    // 5. Stakeholder Viewer is read-only (cannot verify report or approve recommendation)
-    expect(Gate::forUser($viewer)->allows('verify', $reportKogi))->toBeFalse()
+    // 5. Stakeholder Viewer is read-only (cannot verify visit or approve recommendation)
+    expect(Gate::forUser($viewer)->allows('verify', $visitSubmitted))->toBeFalse()
         ->and(Gate::forUser($viewer)->allows('approve', $recKogi))->toBeFalse();
 });

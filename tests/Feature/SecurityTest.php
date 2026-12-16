@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('security enforces guest redirect, role blocks on federal dashboard, and public report rate limit 10/hr', function () {
+test('security enforces guest redirect, role blocks on federal dashboard, and removed public report returns 404', function () {
     // 1. Guest redirected to login on /dashboard/federal
     $this->get('/dashboard/federal')->assertRedirect(route('login'));
 
@@ -31,10 +31,8 @@ test('security enforces guest redirect, role blocks on federal dashboard, and pu
 
     $this->actingAs($collector)->get('/dashboard/federal')->assertForbidden();
 
-    // 4. Public report route rate limited at 10 requests per hour per IP (11th returns 429)
+    // 4. Removed public report portal returns 404
     auth()->logout();
-    for ($i = 0; $i < 10; $i++) {
-        $this->get('/report')->assertOk();
-    }
-    $this->get('/report')->assertStatus(429);
+    $this->get('/report')->assertNotFound();
+    $this->get('/pricing')->assertNotFound();
 });

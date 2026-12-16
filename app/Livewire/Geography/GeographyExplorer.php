@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Geography Explorer — REMP')]
+#[Title('Geography Explorer — Rural Electrification Decision Support System')]
 class GeographyExplorer extends Component
 {
     public ?int $selectedStateId = null;

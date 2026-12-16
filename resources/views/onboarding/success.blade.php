@@ -1,8 +1,8 @@
-<x-public-layout title="Workspace Ready — REMP v2.0">
+<x-public-layout title="Workspace Ready â€” Rural Electrification Decision Support System">
     <section class="mx-auto max-w-xl px-4 py-20 text-center space-y-5">
         <x-card class="space-y-4">
             <x-badge variant="success">Workspace Ready</x-badge>
-            <h1 class="font-display text-2xl font-bold text-ink dark:text-white">Your REMP Workspace Is Live</h1>
+            <h1 class="font-display text-2xl font-bold text-ink dark:text-white">Your Workspace Is Live</h1>
             <p class="text-sm text-muted">
                 @if($tenantSlug)
                     Workspace slug: <strong class="font-mono">{{ $tenantSlug }}</strong>.

@@ -1,17 +1,19 @@
 <?php
 
-use App\Actions\VerifyPublicReport;
-use App\Enums\ReportStatus;
 use App\Enums\UserRole;
+use App\Enums\VisitStatus;
+use App\Models\Community;
+use App\Models\FieldVisit;
 use App\Models\Lga;
 use App\Models\MapCache;
-use App\Models\PublicReport;
 use App\Models\State;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\Ward;
 use App\Scopes\TenantScope;
 use App\Services\GeoBoundaryService;
 use App\Services\TenantContext;
+use App\Services\VerificationService;
 use Database\Seeders\GeoBoundarySeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\StateSeeder;
@@ -23,13 +25,20 @@ beforeEach(function (): void {
     app(TenantContext::class)->clear();
 });
 
-it('caches state boundaries in map_cache and invalidates cache when a report is verified', function (): void {
+it('caches state boundaries in map_cache and invalidates cache when a field visit is verified', function (): void {
     $kogi = State::query()->where('code', 'KG')->firstOrFail();
     $tenant = Tenant::factory()->create(['slug' => 'kogi', 'state_id' => $kogi->id]);
     RoleSeeder::seedRolesForTenant($tenant->id);
 
     $lga = Lga::withoutGlobalScope(TenantScope::class)->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'name' => 'Okene', 'slug' => 'okene',
+    ]);
+    $ward = Ward::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'name' => 'Bariki', 'slug' => 'bariki',
+    ]);
+    $community = Community::withoutGlobalScope(TenantScope::class)->create([
+        'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id, 'ward_id' => $ward->id,
+        'name' => 'Cache Test Village', 'slug' => 'cache-test-village',
     ]);
 
     $boundaryService = app(GeoBoundaryService::class);
@@ -43,13 +52,13 @@ it('caches state boundaries in map_cache and invalidates cache when a report is 
     setPermissionsTeamId($tenant->id);
     $admin->assignRole(UserRole::StateAdmin->value);
 
-    $report = PublicReport::factory()->create([
+    $visit = FieldVisit::factory()->create([
         'tenant_id' => $tenant->id, 'state_id' => $kogi->id, 'lga_id' => $lga->id,
-        'ward_id' => null, 'community_id' => null, 'community_name' => 'Cache Test Village',
-        'status' => ReportStatus::Pending,
+        'ward_id' => $ward->id, 'community_id' => $community->id, 'collector_id' => $admin->id,
+        'visit_status' => VisitStatus::Submitted,
     ]);
 
-    app(VerifyPublicReport::class)->execute($admin, $report, 'Verified to trigger map cache invalidation.');
+    app(VerificationService::class)->verifyVisit($admin, $visit, 'Verified to trigger map cache invalidation.');
 
     expect(MapCache::query()->where('cache_key', 'boundaries:states:all')->exists())->toBeFalse();
 });

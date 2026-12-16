@@ -4,14 +4,12 @@ namespace App\Services;
 
 use App\Enums\AssessmentStatus;
 use App\Enums\FrdLevel;
-use App\Enums\ReportStatus;
 use App\Models\Appliance;
 use App\Models\Assessment;
 use App\Models\AssessmentInstitution;
 use App\Models\AssessmentParameter;
 use App\Models\Community;
 use App\Models\FieldVisit;
-use App\Models\PublicReport;
 use App\Models\SolarProfile;
 use App\Models\Tenant;
 use App\Models\User;
@@ -461,20 +459,17 @@ class AssessmentService
         $linkedVisit = isset($data['field_visit_id']) && $data['field_visit_id'] !== ''
             ? FieldVisit::withoutGlobalScope(TenantScope::class)->find((int) $data['field_visit_id'])
             : null;
-        $linkedReport = isset($data['public_report_id']) && $data['public_report_id'] !== ''
-            ? PublicReport::withoutGlobalScope(TenantScope::class)->find((int) $data['public_report_id'])
-            : null;
 
         $frdInput = [
-            'has_electricity' => $data['has_electricity'] ?? ($linkedReport ? $linkedReport->has_electricity : false),
-            'hours_per_day' => $data['hours_per_day'] ?? ($linkedReport->hours_per_day ?? 0),
+            'has_electricity' => $data['has_electricity'] ?? false,
+            'hours_per_day' => $data['hours_per_day'] ?? 0,
             'households' => $households,
             'total_demand_kw' => $demand['total_demand_kw'],
-            'outage_frequency' => $data['outage_frequency'] ?? ($linkedReport ? $linkedReport->outage_frequency->value : 'daily'),
-            'has_school' => $data['has_school'] ?? ($linkedVisit->has_school_verified ?? $linkedReport->has_school ?? false),
-            'has_health_centre' => $data['has_health_centre'] ?? ($linkedVisit->has_health_centre_verified ?? $linkedReport->has_health_centre ?? false),
-            'has_water_pump' => $data['has_water_pump'] ?? ($linkedVisit->has_water_pump_verified ?? $linkedReport->has_water_pump ?? false),
-            'has_market' => $data['has_market'] ?? ($linkedVisit->has_market_verified ?? $linkedReport->has_market ?? false),
+            'outage_frequency' => $data['outage_frequency'] ?? 'daily',
+            'has_school' => $data['has_school'] ?? ($linkedVisit->has_school_verified ?? false),
+            'has_health_centre' => $data['has_health_centre'] ?? ($linkedVisit->has_health_centre_verified ?? false),
+            'has_water_pump' => $data['has_water_pump'] ?? ($linkedVisit->has_water_pump_verified ?? false),
+            'has_market' => $data['has_market'] ?? ($linkedVisit->has_market_verified ?? false),
             'institutions' => $institutions,
         ];
 
@@ -495,7 +490,6 @@ class AssessmentService
             $tenantId,
             $community,
             $linkedVisit,
-            $linkedReport,
             $assessor,
             $status,
             $households,
@@ -513,7 +507,7 @@ class AssessmentService
                 'ward_id' => $community->ward_id,
                 'community_id' => $community->id,
                 'field_visit_id' => $linkedVisit?->id,
-                'public_report_id' => $linkedReport?->id,
+                'public_report_id' => null,
                 'assessor_id' => $assessor->id,
                 'status' => $status,
                 'households' => $households,
@@ -761,9 +755,9 @@ class AssessmentService
                 ->first();
 
             if ($activeAssessment === null) {
-                $hasPendingReport = PublicReport::withoutGlobalScope(TenantScope::class)
+                $hasPendingReport = FieldVisit::withoutGlobalScope(TenantScope::class)
                     ->where('community_id', $communityId)
-                    ->where('status', ReportStatus::Pending)
+                    ->where('visit_status', 'submitted')
                     ->exists();
             }
         }

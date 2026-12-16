@@ -52,14 +52,6 @@ class VerificationLog extends Model
     }
 
     /**
-     * @return BelongsTo<PublicReport, $this>
-     */
-    public function publicReport(): BelongsTo
-    {
-        return $this->belongsTo(PublicReport::class);
-    }
-
-    /**
      * @return BelongsTo<FieldVisit, $this>
      */
     public function fieldVisit(): BelongsTo

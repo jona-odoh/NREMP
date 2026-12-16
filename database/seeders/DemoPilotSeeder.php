@@ -9,7 +9,6 @@ use App\Enums\PlanStatus;
 use App\Enums\PrioritisationScope;
 use App\Enums\PrioritisationStatus;
 use App\Enums\RecommendationStatus;
-use App\Enums\ReportStatus;
 use App\Enums\SolutionType;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
@@ -24,7 +23,6 @@ use App\Models\InvestmentPlanItem;
 use App\Models\Lga;
 use App\Models\PrioritisationEntry;
 use App\Models\PrioritisationRun;
-use App\Models\PublicReport;
 use App\Models\Recommendation;
 use App\Models\Tenant;
 use App\Models\User;
@@ -227,51 +225,17 @@ class DemoPilotSeeder extends Seeder
         $planTotalDemand = 0.0;
 
         foreach ($communities as $idx => $community) {
-            $seq = str_pad((string) ($idx + 1), 6, '0', STR_PAD_LEFT);
-            $trackingCode = "NG-KG-2026-{$seq}";
             $isVerified = $idx < 5;
 
-            $report = PublicReport::withoutGlobalScope(TenantScope::class)->updateOrCreate(
-                ['tracking_code' => $trackingCode],
-                [
-                    'tenant_id' => $kogiTenant->id,
-                    'state_id' => $kogiTenant->state_id,
-                    'lga_id' => $community->lga_id,
-                    'ward_id' => $community->ward_id,
-                    'community_id' => $community->id,
-                    'community_name' => $community->name,
-                    'reporter_name' => 'Community Leader',
-                    'reporter_type' => 'community_leader',
-                    'has_electricity' => false,
-                    'electricity_source' => 'none',
-                    'outage_frequency' => 'daily',
-                    'main_challenge' => 'No grid access for households, clinic, and school.',
-                    'priority_need' => 'lighting',
-                    'households_affected' => $community->estimated_households ?? 250,
-                    'has_school' => true,
-                    'has_health_centre' => $idx % 2 === 0,
-                    'has_water_pump' => true,
-                    'has_market' => $idx % 2 === 0,
-                    'status' => $isVerified ? ReportStatus::Verified : ReportStatus::Pending,
-                    'source' => 'web',
-                    'verified_by' => $isVerified ? $stateAdmin->id : null,
-                    'verified_at' => $isVerified ? now() : null,
-                ],
-            );
-
-            if (! $isVerified) {
-                continue;
-            }
-
             $visit = FieldVisit::withoutGlobalScope(TenantScope::class)->updateOrCreate(
-                ['tenant_id' => $kogiTenant->id, 'community_id' => $community->id, 'public_report_id' => $report->id],
+                ['tenant_id' => $kogiTenant->id, 'community_id' => $community->id, 'collector_id' => $collectors[$idx % count($collectors)]->id],
                 [
                     'state_id' => $kogiTenant->state_id,
                     'lga_id' => $community->lga_id,
                     'ward_id' => $community->ward_id,
-                    'collector_id' => $collectors[$idx % count($collectors)]->id,
-                    'visit_date' => now()->subDays(5 - $idx)->toDateString(),
-                    'visit_status' => VisitStatus::Verified,
+                    'public_report_id' => null,
+                    'visit_date' => now()->subDays(5 - min(4, $idx))->toDateString(),
+                    'visit_status' => $isVerified ? VisitStatus::Verified : VisitStatus::Submitted,
                     'households_counted' => $community->estimated_households ?? 280,
                     'has_school_verified' => true,
                     'has_health_centre_verified' => true,
@@ -284,10 +248,14 @@ class DemoPilotSeeder extends Seeder
                     'security_status' => 'safe',
                     'access_road' => 'good',
                     'submitted_at' => now()->subDays(4),
-                    'verified_by' => $stateAdmin->id,
-                    'verified_at' => now()->subDays(3),
+                    'verified_by' => $isVerified ? $stateAdmin->id : null,
+                    'verified_at' => $isVerified ? now()->subDays(3) : null,
                 ],
             );
+
+            if (! $isVerified) {
+                continue;
+            }
 
             $hh = $visit->households_counted ?? 280;
             $demandKw = round($hh * 0.25, 3);
@@ -300,7 +268,7 @@ class DemoPilotSeeder extends Seeder
                     'state_id' => $kogiTenant->state_id,
                     'lga_id' => $community->lga_id,
                     'ward_id' => $community->ward_id,
-                    'public_report_id' => $report->id,
+                    'public_report_id' => null,
                     'assessor_id' => $analyst->id,
                     'status' => AssessmentStatus::Approved,
                     'households' => $hh,

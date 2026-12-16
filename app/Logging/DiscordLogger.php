@@ -150,12 +150,12 @@ class DiscordLogger extends AbstractProcessingHandler
                     if (Cache::add(self::RATE_SUMMARY_KEY, 1, now()->addSeconds(60))) {
                         $overflow = $currentCount - self::RATE_LIMIT_PER_MIN;
                         $summaryPayload = [
-                            'username' => 'REMP Error Monitor',
+                            'username' => 'Decision Support System Error Monitor',
                             'embeds' => [[
                                 'title' => '🟠 [RATE LIMIT] Additional errors suppressed',
                                 'description' => "{$overflow}+ more errors — see /super-admin/error-logs",
                                 'color' => 16753920,
-                                'footer' => ['text' => 'REMP Error Monitor • View: /super-admin/error-logs'],
+                                'footer' => ['text' => 'Decision Support System Error Monitor • View: /super-admin/error-logs'],
                                 'timestamp' => now()->toIso8601String(),
                             ]],
                         ];
@@ -264,7 +264,7 @@ class DiscordLogger extends AbstractProcessingHandler
             : 'Console / Queue';
 
         $fields = [
-            ['name' => 'App', 'value' => "REMP v2.0 ({$env})", 'inline' => true],
+            ['name' => 'App', 'value' => "Rural Electrification Decision Support System ({$env})", 'inline' => true],
             ['name' => 'Level', 'value' => strtoupper($levelName), 'inline' => true],
             ['name' => 'Time', 'value' => now()->timezone('Africa/Lagos')->format('Y-m-d H:i:s').' WAT', 'inline' => true],
             ['name' => 'Message', 'value' => Str::limit($message, 500, '...'), 'inline' => false],
@@ -274,12 +274,12 @@ class DiscordLogger extends AbstractProcessingHandler
         ];
 
         $payload = [
-            'username' => 'REMP Error Monitor',
+            'username' => 'Decision Support System Error Monitor',
             'embeds' => [[
                 'title' => $title,
                 'color' => $color,
                 'fields' => $fields,
-                'footer' => ['text' => 'REMP Error Monitor • View: /super-admin/error-logs'],
+                'footer' => ['text' => 'Decision Support System Error Monitor • View: /super-admin/error-logs'],
                 'timestamp' => now()->toIso8601String(),
             ]],
         ];

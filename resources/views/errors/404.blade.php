@@ -1,4 +1,4 @@
-<x-public-layout title="Page Not Found (404) — REMP v2.0">
+<x-public-layout title="Page Not Found (404) â€” Rural Electrification Decision Support System">
     <section class="mx-auto max-w-xl px-4 py-20 text-center">
         <x-card class="space-y-4">
             <x-badge variant="warning">404 &middot; Not Found</x-badge>

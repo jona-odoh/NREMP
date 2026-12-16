@@ -13,7 +13,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
-#[Title('Tenant Detail — REMP')]
+#[Title('Tenant Detail — Rural Electrification Decision Support System')]
 class TenantDetail extends Component
 {
     public Tenant $tenant;

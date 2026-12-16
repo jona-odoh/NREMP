@@ -1,8 +1,8 @@
 <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
     <div class="text-center space-y-2">
-        <x-badge variant="sun">REMP v2.0 SaaS Onboarding</x-badge>
+        <x-badge variant="sun">Workspace Onboarding</x-badge>
         <h1 class="font-display text-3xl font-bold text-ink dark:text-white">Register Your Electrification Workspace</h1>
-        <p class="text-sm text-muted">Step {{ $step }} of 4 — Provision an isolated REMP workspace in minutes.</p>
+        <p class="text-sm text-muted">Step {{ $step }} of 4 â€” Provision an isolated workspace in minutes.</p>
     </div>
 
     <div class="grid grid-cols-4 gap-2">
@@ -86,7 +86,7 @@
             <div class="space-y-5">
                 @if($tenantType === 'federal' && $federalExists)
                     <div class="rounded-card border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
-                        Federal tenant already exists — contact Super Admin to request access.
+                        Federal tenant already exists â€” contact Super Admin to request access.
                     </div>
                 @endif
 
@@ -98,7 +98,7 @@
                             @foreach($states as $st)
                                 @php $taken = in_array($st->id, $takenStateIds, true); @endphp
                                 <option value="{{ $st->id }}" @disabled($taken)>
-                                    {{ $st->name }} ({{ $st->code }}){{ $taken ? ' — Already has a tenant' : '' }}
+                                    {{ $st->name }} ({{ $st->code }}){{ $taken ? ' â€” Already has a tenant' : '' }}
                                 </option>
                             @endforeach
                         </x-select>
