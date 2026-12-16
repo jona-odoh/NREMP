@@ -71,7 +71,7 @@ class NotificationService
             return;
         }
 
-        $planName = $subscription->plan->name ?? 'Negotiated Agreement';
+        $planName = $subscription->plan->name ?? 'Workspace';
         $activeUntil = $subscription->ends_at?->format('Y-m-d') ?? 'N/A';
 
         Notification::send($admins, new PaymentSuccessNotification(

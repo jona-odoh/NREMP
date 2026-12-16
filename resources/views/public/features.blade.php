@@ -1,5 +1,5 @@
 @php
-    $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
+    $demoUrl = route('contact', ['subject' => 'Demo Request']);
 @endphp
 
 <x-public-layout
@@ -179,7 +179,6 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
                 <h2 class="font-display text-2xl font-bold sm:text-4xl">See the System in action for your State</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white">We negotiate per client — request a walkthrough and tailored proposal for your State or organisation.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
                     <a href="{{ $demoUrl }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
                         Request a Demo

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-// Standard billing disabled — pricing is negotiated per client. Do NOT re-enable without approval.
+// Standard billing disabled.
 class PaymentService
 {
     public function __construct(

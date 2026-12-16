@@ -9,10 +9,6 @@ National multi-tenant rural electrification needs assessment, demand modelling, 
 3. **Assess** — Energy analysts calculate household and institutional demand, daily kWh, and an auditable 0 to 100 FRD severity score using State solar profiles and coincidence factors.
 4. **Decide** — Planners generate rule-based electrification recommendations, inflation-indexed Naira CAPEX estimates, weighted rankings, and budget-capped investment plans.
 
-## Commercial Engagement
-
-Pricing is negotiated per client (Federal, State, or Partner) under a separate agreement. Standard self-serve billing and Paystack checkout are disabled. Use `/contact` to request a demo or proposal.
-
 ## Stack
 
 - Laravel 13, PHP 8.4, MySQL, Tailwind CSS v4 + Vite, Blade + Livewire v4 + Alpine.js

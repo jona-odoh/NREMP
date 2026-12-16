@@ -12,11 +12,11 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Billing & Contract information page.
- * Standard billing disabled — pricing is negotiated per client. Do NOT re-enable without approval.
+ * Billing information page.
+ * Standard billing disabled.
  */
 #[Layout('layouts.app')]
-#[Title('Billing & Contract — Rural Electrification Decision Support System')]
+#[Title('Billing — Rural Electrification Decision Support System')]
 class BillingPage extends Component
 {
     public string $refundReason = '';
@@ -42,10 +42,10 @@ class BillingPage extends Component
                 'reason' => trim($this->refundReason),
                 'requested_by_email' => $user->email,
             ])
-            ->log('Tenant submitted refund enquiry for negotiated contract');
+            ->log('Tenant submitted refund enquiry');
 
         $this->refundReason = '';
-        session()->flash('status', 'Refund enquiry submitted. Our team will review it under the terms of your negotiated agreement.');
+        session()->flash('status', 'Refund enquiry submitted. Our team will review your request and respond shortly.');
     }
 
     public function requestDataDeletion(DeletionService $deletionService): void

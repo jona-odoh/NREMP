@@ -34,13 +34,14 @@ test('features page renders mixed alternating feature blocks without pricing pla
         ->assertDontSee('Feature Availability by Plan');
 });
 
-test('contact page renders negotiated proposal copy and queues contact email on valid submission', function () {
+test('contact page renders plain contact form without negotiation copy and queues contact email on valid submission', function () {
     Mail::fake();
 
     $this->get('/contact')
         ->assertOk()
         ->assertSee('Talk to our team')
-        ->assertSee('We negotiate per client');
+        ->assertDontSee('We negotiate per client')
+        ->assertDontSee('Negotiated Proposals');
 
     $response = $this->post('/contact', [
         'name' => 'Amina Ibrahim',

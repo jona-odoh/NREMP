@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <x-page-header
-        title="Billing &amp; Contract"
-        :subtitle="$tenant->name . ' — Pricing is negotiated per client under a separate agreement.'"
+        title="Billing"
+        :subtitle="$tenant->name"
     />
 
     @if(session('status'))
@@ -11,30 +11,11 @@
         <div class="rounded-card border border-danger bg-surface px-4 py-3 text-sm text-danger">{{ session('error') }}</div>
     @endif
 
-    <x-card class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="space-y-1">
-            <p class="text-xs font-semibold text-muted">Contract Status</p>
-            <h2 class="font-display text-2xl font-bold text-ink dark:text-white">Negotiated Agreement</h2>
-            <p class="text-sm text-muted">
-                For negotiated contracts, billing enquiries, or workspace scope updates, contact us directly.
-            </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <x-badge variant="power">Negotiated</x-badge>
-            <x-button
-                variant="primary"
-                :href="route('contact', ['subject' => 'Pricing Negotiation / Demo Request'])"
-            >
-                Contact Us for Billing
-            </x-button>
-        </div>
-    </x-card>
-
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <x-card class="space-y-3">
             <h3 class="font-display text-base font-semibold text-ink dark:text-white">Request Refund</h3>
             <p class="text-xs text-muted">
-                Refunds, where applicable, are handled according to your negotiated client agreement.
+                Submit a refund enquiry for our team to review.
                 <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Read Refund Policy</a>.
             </p>
             <form wire:submit="requestRefund" class="flex flex-col gap-3 sm:flex-row">
@@ -59,4 +40,11 @@
             </form>
         </x-card>
     </div>
+
+    <x-card class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-muted">Questions?</p>
+        <x-button variant="primary" :href="route('contact')">
+            Contact Us
+        </x-button>
+    </x-card>
 </div>

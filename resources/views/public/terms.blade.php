@@ -31,10 +31,10 @@
                     </p>
                 </section>
 
-                <section id="contracts" class="space-y-2">
-                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Negotiated Agreements and Refunds</h2>
+                <section id="billing" class="space-y-2">
+                    <h2 class="font-display text-xl font-bold text-night-900 dark:text-white">Billing Enquiries</h2>
                     <p>
-                        Engagement terms and commercial fees are negotiated per client under a separate agreement. Refunds, if applicable, are as per that agreement. Contact us via <a href="{{ route('contact') }}" class="font-medium text-power-800 underline dark:text-power-100">Contact</a> for billing enquiries, or review our <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Refund Policy</a>.
+                        For billing enquiries, contact us via <a href="{{ route('contact') }}" class="font-medium text-power-800 underline dark:text-power-100">/contact</a>. See also our <a href="{{ route('refund-policy') }}" class="font-medium text-power-800 underline dark:text-power-100">Refund Policy</a>.
                     </p>
                 </section>
 

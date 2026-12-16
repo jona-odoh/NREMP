@@ -35,7 +35,7 @@
     </a>
 
     @php
-        $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
+        $demoUrl = route('contact', ['subject' => 'Demo Request']);
         $navLinks = [
             ['label' => 'Home', 'route' => 'home', 'href' => route('home'), 'match' => request()->routeIs('home')],
             ['label' => 'How It Works', 'route' => 'how-it-works', 'href' => route('how-it-works'), 'match' => request()->routeIs('how-it-works')],
@@ -162,7 +162,6 @@
                 <div class="space-y-1">
                     <p class="font-display text-base font-bold text-power-800 dark:text-white">Rural Electrification Decision Support System</p>
                     <p class="text-xs text-muted">
-                        We negotiate per client — tell us your State, Organisation, and number of LGAs and we will propose a plan.
                         Contact:
                         <a href="mailto:{{ config('mail.from.address', 'hello@redss.com.ng') }}" class="font-medium text-power-800 underline dark:text-power-100">
                             {{ config('mail.from.address', 'hello@redss.com.ng') }}

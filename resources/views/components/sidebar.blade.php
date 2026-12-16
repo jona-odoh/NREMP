@@ -217,9 +217,8 @@
                 </a>
                 @if(auth()->user()?->isSuperAdmin() || auth()->user()?->can('subscriptions.view'))
                     <a href="{{ route('tenant.path.billing', ['tenantSlug' => $currentTenant->slug]) }}"
-                       class="flex flex-col rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.billing') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
-                        <span>Billing &amp; Contract</span>
-                        <span class="text-[10px] text-white/60">Pricing is negotiated</span>
+                       class="flex items-center gap-3 rounded-button px-3 py-2.5 font-medium transition-colors {{ request()->routeIs('tenant.*.billing') ? 'bg-power-800 border-l-4 border-sun-500 text-white' : 'text-white/80 hover:bg-night-800 hover:text-white' }}">
+                        <span>Billing</span>
                     </a>
                 @endif
                 @if(auth()->user()?->isSuperAdmin() || auth()->user()?->hasRoleInTenant(\App\Enums\UserRole::StateAdmin))

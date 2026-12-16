@@ -1,12 +1,12 @@
 @php
     $contactEmail = config('mail.from.address', 'hello@redss.com.ng');
     $prefillSubject = (string) request()->query('subject', '');
-    $prefillMessage = old('message', $prefillSubject !== '' ? "Subject: {$prefillSubject}\n\nState / Organisation / Number of LGAs: " : '');
+    $prefillMessage = old('message', $prefillSubject !== '' ? "Subject: {$prefillSubject}\n\n" : '');
 @endphp
 
 <x-public-layout
     title="Contact — Rural Electrification Decision Support System"
-    description="Contact the Rural Electrification Decision Support System team for State onboarding, negotiated proposals, demos, or Partner API access."
+    description="Contact the Rural Electrification Decision Support System team for State onboarding, demos, or Partner API access."
 >
     <!-- Hero -->
     <section
@@ -21,7 +21,7 @@
                 Talk to our team
             </h1>
             <p class="max-w-2xl text-base text-muted sm:text-lg">
-                Questions about State deployment, negotiated contracts, demos, or Partner API access? Send us a message and our team will reply within two business days.
+                Questions about State deployment, demos, or Partner API access? Send us a message and our team will reply within two business days.
             </p>
         </div>
     </section>
@@ -125,7 +125,7 @@
                             required
                             @error('message') aria-invalid="true" aria-describedby="contact_message_error" @enderror
                             class="w-full rounded-button border border-border bg-white px-3.5 py-2.5 text-sm text-ink focus:border-power-600 focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-950 dark:text-white"
-                            placeholder="Tell us your State, Organisation, number of LGAs, and deployment goals..."
+                            placeholder="How can we help your agency or organisation?"
                         >{{ $prefillMessage }}</textarea>
                         @error('message')
                             <p id="contact_message_error" class="mt-1 text-xs text-danger">{{ $message }}</p>
@@ -170,7 +170,7 @@
                 </form>
             </div>
 
-            <!-- Right Column: Negotiated Engagement Info & Licensed Image -->
+            <!-- Right Column: Contact Details & Licensed Image -->
             <div class="space-y-8 lg:col-span-5">
                 <figure x-data="{ failed: false }" class="space-y-2">
                     <img
@@ -192,15 +192,8 @@
 
                 <div class="space-y-5">
                     <div>
-                        <h2 class="font-display text-base font-bold text-night-900 dark:text-white">Negotiated Proposals</h2>
-                        <p class="mt-1 text-sm text-muted">
-                            We negotiate per client — tell us your State, Organisation, and number of LGAs and we will propose a plan.
-                        </p>
-                    </div>
-
-                    <div>
                         <h2 class="font-display text-base font-bold text-night-900 dark:text-white">Email</h2>
-                        <p class="mt-1 text-sm text-muted">For State onboarding, billing contracts, privacy requests, and Partner API inquiries:</p>
+                        <p class="mt-1 text-sm text-muted">For State onboarding, billing enquiries, privacy requests, and Partner API inquiries:</p>
                         <p class="mt-1">
                             <a href="mailto:{{ $contactEmail }}" class="text-sm font-semibold text-power-800 underline transition hover:text-power-600 dark:text-power-100">
                                 {{ $contactEmail }}

@@ -20,7 +20,7 @@
                         Staff Sign In
                     </x-button>
                 @endauth
-                <x-button variant="secondary" :href="route('contact', ['subject' => 'Pricing Negotiation / Demo Request'])">
+                <x-button variant="secondary" :href="route('contact')">
                     Contact Us
                 </x-button>
             </div>

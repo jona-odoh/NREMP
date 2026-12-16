@@ -100,9 +100,8 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
                 <h2 class="font-display text-2xl font-bold sm:text-4xl">Start planning for your State</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Request a guided walkthrough and discuss a tailored deployment for your agency.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('contact', ['subject' => 'Pricing Negotiation / Demo Request']) }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400">
+                    <a href="{{ route('contact', ['subject' => 'Demo Request']) }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400">
                         Request a Demo
                     </a>
                     <a href="{{ route('contact') }}" class="rounded-button border border-white bg-night-900 px-5 py-3 text-base font-semibold text-white transition hover:bg-night-800">

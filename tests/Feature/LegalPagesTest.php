@@ -8,7 +8,8 @@ test('legal pages /terms, /privacy, and /cookies return 200 with real content an
     $this->get('/terms')
         ->assertOk()
         ->assertSee('Terms of Service')
-        ->assertSee('Negotiated Agreements')
+        ->assertSee('For billing enquiries, contact us via')
+        ->assertDontSee('negotiate')
         ->assertSee('/privacy')
         ->assertSee('/cookies');
 

@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('GET /pricing and GET /report return 404, navbar hides Pricing, and /billing shows negotiated contract without Paystack checkout', function () {
+test('GET /pricing and GET /report return 404, navbar hides Pricing, and /billing shows neutral billing page without negotiation or Paystack checkout', function () {
     $this->get('/pricing')->assertNotFound();
     $this->get('/report')->assertNotFound();
 
@@ -46,8 +46,12 @@ test('GET /pricing and GET /report return 404, navbar hides Pricing, and /billin
     $this->actingAs($admin)
         ->get('/billing')
         ->assertOk()
-        ->assertSee('Billing & Contract')
-        ->assertSee('Negotiated Agreement')
+        ->assertSee('Billing')
+        ->assertSee('Request Refund')
+        ->assertSee('Request Data Deletion')
+        ->assertSee('Contact Us')
+        ->assertDontSee('Negotiated Agreement')
+        ->assertDontSee('We negotiate')
         ->assertDontSee('Pay via Paystack')
         ->assertDontSee('Pay Now');
 });

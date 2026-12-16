@@ -40,7 +40,8 @@ test('legal pages, cookie banner, and zero third-party analytics trackers are en
 
     $this->get('/refund-policy')
         ->assertOk()
-        ->assertSee('Negotiated Client Agreements');
+        ->assertSee('For billing enquiries, contact us via')
+        ->assertDontSee('negotiate');
 
     $homeHtml = (string) $this->get('/')->assertOk()->getContent();
     expect($homeHtml)->toContain('role="dialog"');

@@ -5,7 +5,7 @@
         'total_demand_kw' => 0.0,
         'states_covered' => 0,
     ];
-    $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
+    $demoUrl = route('contact', ['subject' => 'Demo Request']);
 @endphp
 
 <x-public-layout
@@ -194,24 +194,6 @@
         </div>
     </section>
 
-    <!-- Negotiated Engagement Section (No fixed prices) -->
-    <section class="bg-white py-16 sm:py-20 dark:bg-night-950">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-4">
-            <h2 class="font-display text-3xl font-bold text-night-900 dark:text-white">Tailored deployment for every government partner</h2>
-            <p class="text-base leading-relaxed text-muted">
-                We negotiate per client — tell us your State, Organisation, and number of LGAs and we will propose a plan suited to your agency scope, training needs, and data integration requirements.
-            </p>
-            <div class="flex flex-wrap gap-4 pt-2">
-                <a href="{{ $demoUrl }}" class="rounded-button bg-power-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-power-700 focus:outline-none focus:ring-2 focus:ring-power-600">
-                    Request a Demo
-                </a>
-                <a href="{{ route('contact') }}" class="rounded-button border border-border bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-power-600 dark:border-night-700 dark:bg-night-800 dark:text-white">
-                    Contact Us
-                </a>
-            </div>
-        </div>
-    </section>
-
     <!-- FAQ (Plain accordion) -->
     <section class="bg-white py-16 sm:py-20 dark:bg-night-950" x-data="{ open: 0 }">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
@@ -220,7 +202,7 @@
                 $faqs = [
                     ['q' => 'Who collects community data in the System?', 'a' => 'Data is collected exclusively by authorised field teams, LGA officers, and government partners using structured field forms and bulk Excel imports.'],
                     ['q' => 'Is each State workspace isolated?', 'a' => 'Yes. Row-level tenant scoping ensures a State can only view and manage its own field visits, assessments, and investment plans.'],
-                    ['q' => 'How is deployment arranged for a State or Federal agency?', 'a' => 'We negotiate per client based on your State, organisation, and number of LGAs. Use the Contact page to request a tailored proposal and walkthrough.'],
+                    ['q' => 'How do we request a walkthrough for our State or Federal agency?', 'a' => 'Use the Contact page to schedule a walkthrough with our team.'],
                 ];
             @endphp
             <div class="divide-y divide-border border-t border-b border-border dark:divide-night-800 dark:border-night-800">
@@ -299,7 +281,6 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-night-900 px-6 py-14 text-center text-white sm:px-12">
                 <h2 class="font-display text-2xl font-bold sm:text-4xl">Ready to map your State energy needs</h2>
-                <p class="mx-auto mt-3 max-w-xl text-sm text-white">Schedule a walkthrough with our team and discuss a tailored deployment for your State or agency.</p>
                 <div class="mt-8 flex flex-wrap justify-center gap-4">
                     <a href="{{ $demoUrl }}" class="rounded-button bg-sun-500 px-5 py-3 text-base font-semibold text-night-900 transition hover:bg-sun-400 focus:outline-none focus:ring-2 focus:ring-sun-500">
                         Request a Demo

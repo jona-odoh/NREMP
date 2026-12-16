@@ -1,5 +1,5 @@
 @php
-    $demoUrl = route('contact', ['subject' => 'Pricing Negotiation / Demo Request']);
+    $demoUrl = route('contact', ['subject' => 'Demo Request']);
 @endphp
 
 <x-public-layout
